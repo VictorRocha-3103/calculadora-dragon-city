@@ -44,7 +44,7 @@ function criaMotor(D, TABELA, CONF){
       const lista=[], trancados=[];
       for(const k of conf.filhos){ const d=POR.get(k); if(!d) continue;
         const r=RAR[d.rar]; let w=r.w*Math.max(0.05,1+poder/100*r.k); if(a.k===b.k&&d.k===a.k) w*=2;
-        if((conf.bloq||[]).includes(k) && !ignorarPoder && poder<=(conf.poderRef||0)) trancados.push({d,req:(conf.poderRef||0)+1,tipo:'conf'}); else lista.push({d,w}); }
+        if((conf.bloq||[]).includes(k) && !ignorarPoder && poder<=(conf.poderRef||0)) trancados.push({d,req:(conf.req||{})[k]||0,tipo:'conf'}); else lista.push({d,w}); }
       const tot=lista.reduce((s,x)=>s+x.w,0); lista.forEach(x=>x.p=x.w/tot*100); lista.sort((x,y)=>y.p-x.p);
       return {lista,trancados,fonte:'confirmado',conf};
     }

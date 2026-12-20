@@ -99,13 +99,13 @@ function resultado(){
   $('#bloco-res').hidden=false;
 
   $('#tit-res').textContent=`${a.nome} + ${b.nome}: ${res.length} filhote${res.length===1?'':'s'} possíve${res.length===1?'l':'is'}`;
-  $('#fonte-res').innerHTML=r.fonte==='confirmado'?`<span class="selo">✔ Confirmado no jogo</span> ${esc(r.conf.fonte||'Registrado pelo usuário')}. Configuração registrada: ${esc(r.conf.cfg||'—')}. A lista de filhotes é a do jogo; as porcentagens são estimadas.`:r.fonte==='reserva'?'<b>Nenhum híbrido possível</b> com esses elementos. Pela wiki, o jogo devolve o elemental do primeiro elemento do pai: com o pai 1 à esquerda, sai o elemental dele.':r.fonte==='tabela'?'<b>Lista exata da wiki</b> para dois dragões de um elemento só (tabela de cruzamentos). As porcentagens são estimadas.':(res.length?'Resultado pelas regras de elementos da wiki. As porcentagens são estimadas.':'<b>Sem dados na wiki para este casal.</b> Dragões de um elemento só como Caos, Alma, Felicidade, Sonho, Magia e Beleza não nascem de cruzamento, e a wiki não informa o que sai quando são usados como pais.');
+  $('#fonte-res').innerHTML=r.fonte==='confirmado'?`<span class="selo">✔ Confirmado no jogo</span> ${esc(r.conf.fonte||'Registrado pelo usuário')}. Configuração registrada: ${esc(r.conf.cfg||'—')}${r.conf.potRef?` (potência ${r.conf.potRef.toFixed(3).replace('.',',')} no jogo)`:''}. Os bloqueados liberam quando você aumenta nível, fortalecer ou vantagens. A lista de filhotes é a do jogo; as porcentagens são estimadas.`:r.fonte==='reserva'?'<b>Nenhum híbrido possível</b> com esses elementos. Pela wiki, o jogo devolve o elemental do primeiro elemento do pai: com o pai 1 à esquerda, sai o elemental dele.':r.fonte==='tabela'?'<b>Lista exata da wiki</b> para dois dragões de um elemento só (tabela de cruzamentos). As porcentagens são estimadas.':(res.length?'Resultado pelas regras de elementos da wiki. As porcentagens são estimadas.':'<b>Sem dados na wiki para este casal.</b> Dragões de um elemento só como Caos, Alma, Felicidade, Sonho, Magia e Beleza não nascem de cruzamento, e a wiki não informa o que sai quando são usados como pais.');
   const porR={}; res.forEach(x=>porR[x.d.rar]=(porR[x.d.rar]||0)+x.p);
   $('#barra-poss').innerHTML=res.map(x=>`<div title="${esc(x.d.nome)} — ${pct(x.p)}%" style="width:${x.p}%;background:${RAR[x.d.rar].c}">${x.p>=7?Math.round(x.p)+'%':''}</div>`).join('');
   $('#legenda').innerHTML=Object.entries(porR).sort((x,y)=>RAR[x[0]].o-RAR[y[0]].o).map(([k,p])=>`<span><i style="background:${RAR[k].c}"></i>${RAR[k].n} <b>${pct(p)}%</b></span>`).join('');
   const f=sem($('#filtro-res').value||''), l=res.filter(x=>sem(x.d.nome).includes(f));
   $('#grade-res').innerHTML=l.length?l.map(x=>`<div class="res"><div class="mini">${foto(x.d)}</div><div><span class="pct">${pct(x.p)}%</span><b>${esc(x.d.nome)}</b><div class="meta">${rar(x.d)}${tagsEl(x.d)}</div><span class="tempo">⏱ ${esc(x.d.tempo||'—')}${x.d.alma?' · Almas Gêmeas':''}${x.d.nivel?` · pais nível ${x.d.nivel}+`:''}</span></div><span class="fio" style="width:${Math.max(3,x.p)}%;background:${RAR[x.d.rar].c}"></span></div>`).join(''):'<p class="vazio-res">Nenhum filhote encontrado.</p>';
-  $('#trancados').innerHTML=r.trancados.length?`<h3>🔒 Ainda bloqueados (${r.trancados.length})</h3><p class="nota">Esses dragões podem nascer deste casal, mas pedem pais de nível maior ou mais poder de cruzamento.</p><div class="grade-res">${r.trancados.filter(x=>sem(x.d.nome).includes(f)).map(x=>`<div class="res tranc"><div class="mini">${foto(x.d)}</div><div><b>${esc(x.d.nome)}</b><div class="meta">${rar(x.d)}${tagsEl(x.d)}</div><span class="tempo">${x.tipo==='nivel'?`Pais precisam de nível ${x.req}+`:x.tipo==='conf'?'Bloqueado no jogo com essa configuração':`Precisa de ${x.req} pts de poder`}</span></div></div>`).join('')}</div>`:'';
+  $('#trancados').innerHTML=r.trancados.length?`<h3>🔒 Ainda bloqueados (${r.trancados.length})</h3><p class="nota">Esses dragões podem nascer deste casal, mas pedem pais de nível maior ou mais poder de cruzamento.</p><div class="grade-res">${r.trancados.filter(x=>sem(x.d.nome).includes(f)).map(x=>`<div class="res tranc"><div class="mini">${foto(x.d)}</div><div><b>${esc(x.d.nome)}</b><div class="meta">${rar(x.d)}${tagsEl(x.d)}</div><span class="tempo">${x.tipo==='nivel'?`Pais precisam de nível ${x.req}+`:x.tipo==='conf'?(x.req?`Requer potência ${x.req.toFixed(3).replace('.',',')} no jogo`:'Bloqueado no jogo com essa configuração'):`Precisa de ${x.req} pts de poder`}</span></div></div>`).join('')}</div>`:'';
 }
 
 /* ===== Seletor (modal) com busca, filtros e paginação ===== */
@@ -221,19 +221,20 @@ function desenhaAlvo(){
   const cand=D.filter(d=>d.el.every(e=>t.el.includes(e)));
   const pares=[];
   for(let i=0;i<cand.length;i++) for(let j=i;j<cand.length;j++){
-    const r=cruzar(cand[i],cand[j],lv,pw).lista.find(x=>x.d.k===t.k);
-    if(r) pares.push({a:cand[i],b:cand[j],p:r.p});
+    const res=cruzar(cand[i],cand[j],lv,pw), r=res.lista.find(x=>x.d.k===t.k), tr=res.trancados.find(x=>x.d.k===t.k);
+    if(r) pares.push({a:cand[i],b:cand[j],p:r.p,conf:res.fonte==='confirmado'});
+    else if(tr) pares.push({a:cand[i],b:cand[j],p:0,tr,conf:res.fonte==='confirmado'});
   }
-  pares.sort((x,y)=>y.p-x.p||(x.a.cria+x.b.cria<y.a.cria+y.b.cria?-1:1));
+  pares.sort((x,y)=>(y.conf?1:0)-(x.conf?1:0)||y.p-x.p||(x.a.cria+x.b.cria<y.a.cria+y.b.cria?-1:1));
   const top=pares.slice(0,40);
   const req=RAR[t.rar].req;
   box.innerHTML=cab+(req?`<p class="aviso">Por ser ${RAR[t.rar].n}, este dragão só aparece com ${req}+ pts de poder de cruzamento. Use pais fortes, fortalecidos ou com vantagens.</p>`:'')
-   +(top.length?`<p class="nota">${pares.length} casais com elementos dentro de ${t.el.map(e=>EL[e].n).join(' / ')} podem gerar ${esc(t.nome)}. Mostrando ${top.length}, da maior para a menor chance (nível ${lv}, sem bônus de poder).</p>`+top.map(x=>par(x.a,x.b,x.p)).join('')
+   +(top.length?`<p class="nota">${pares.length} casais com elementos dentro de ${t.el.map(e=>EL[e].n).join(' / ')} podem gerar ${esc(t.nome)}. Mostrando ${top.length}, da maior para a menor chance (nível ${lv}, sem bônus de poder).</p>`+top.map(x=>par(x.a,x.b,x.p,x)).join('')
    :`<p class="vazio-res">Nenhum casal simples encontrado. Tente um pai com elemento Lendário (curinga) junto de um dragão com um dos elementos: ${t.el.map(e=>EL[e].n).join(', ')}.</p>`);
 }
-function par(a,b,p){
+function par(a,b,p,x){
   if(!a||!b) return '';
-  return `<div class="par"><div class="lado"><div class="mini">${foto(a)}</div><div><b>${esc(a.nome)}</b><div class="meta">${rar(a)}</div></div></div><span class="mais">+</span><div class="lado"><div class="mini">${foto(b)}</div><div><b>${esc(b.nome)}</b><div class="meta">${rar(b)}</div></div></div><div class="pct">${p==null?'Casal exclusivo':pct(p)+'%'}<br><button data-a="${esc(a.k)}" data-b="${esc(b.k)}">Usar casal</button></div></div>`;
+  return `<div class="par"><div class="lado"><div class="mini">${foto(a)}</div><div><b>${esc(a.nome)}</b><div class="meta">${rar(a)}</div></div></div><span class="mais">+</span><div class="lado"><div class="mini">${foto(b)}</div><div><b>${esc(b.nome)}</b><div class="meta">${rar(b)}</div></div></div><div class="pct">${x&&x.conf?'<span class="selo">✔ Jogo</span><br>':''}${x&&x.tr?`<small>${x.tr.tipo==='conf'&&x.tr.req?'Requer potência '+x.tr.req.toFixed(3).replace('.',','):x.tr.tipo==='nivel'?'Pais nível '+x.tr.req+'+':'Precisa de '+x.tr.req+' pts'}</small>`:p==null?'Casal exclusivo':pct(p)+'%'}<br><button data-a="${esc(a.k)}" data-b="${esc(b.k)}">Usar casal</button></div></div>`;
 }
 $('#alvo-esc').onclick=()=>abreModal('alvo');
 $('#alvo-nivel').onchange=e=>{S.alvoLv=+e.target.value; desenhaAlvo(); salva();};
