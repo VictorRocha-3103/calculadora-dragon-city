@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de cruzamentos Dragon City</title>
+<meta name="claude:search" content="Calculadora de cruzamentos de dragões em português, com tema escuro. Escolha dois dragões pais, ajuste nível, empoderamento e vantagem de cruzamento, e veja a barra de possibilidades com a chance de cada filhote. Também mostra quais pares geram um dragão desejado. Lembra um simulador de criação ou tabela de breeding.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <div class="wrap topo-in">
+    <div class="marca">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c6 6 14 8 18 6-2 8-6 12-10 14 4 2 6 6 6 12-6-4-10-4-14-2-4-2-8-2-14 2 0-6 2-10 6-12-4-2-8-6-10-14 4 2 12 0 18-6z" fill="currentColor"/></svg>
+      <div><b>Criadouro</b><span>Calculadora de cruzamentos</span></div>
+    </div>
+    <nav class="abas" role="tablist">
+      <button class="aba ativa" data-aba="cruzar" role="tab">Cruzar pais</button>
+      <button class="aba" data-aba="alvo" role="tab">Como obter um dragão</button>
+      <button class="aba" data-aba="rotas" role="tab">Rotas por dragão</button>
+      <button class="aba" data-aba="lista" role="tab">Todos os dragões</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ABA: CRUZAR -->
+  <section id="aba-cruzar" class="painel-aba">
+    <div class="bloco">
+      <div class="bloco-cab">
+        <span class="num">01</span>
+        <div><small>Configuração dos pais</small><h1>Escolha os dragões pais</h1></div>
+        <div class="acoes-cab">
+          <button class="bt-sec" id="bt-trocar" title="Trocar pai 1 e pai 2">⇄ Trocar</button>
+          <button class="bt-sec" id="bt-limpar">Limpar</button>
+          <span class="status" id="status-pais">○ Escolha os dois pais</span>
+        </div>
+      </div>
+
+      <div class="pais">
+        <article class="pai" id="pai1"></article>
+        <aside class="poder">
+          <small>Poder de cruzamento</small>
+          <div class="poder-ic"><span class="escudo"></span><b>+</b><span class="medalha"></span></div>
+          <div class="medidor"><div id="med-poder"></div></div>
+          <strong id="txt-poder">0 / 100</strong>
+          <ul class="niveis" id="niveis-poder"></ul>
+          <p>Soma a raridade, o nível, o fortalecimento e as vantagens dos dois pais. Mais poder libera filhotes épicos, lendários e míticos e aumenta a chance deles.</p>
+        </aside>
+        <article class="pai" id="pai2"></article>
+      </div>
+
+      <button class="bt-calc" id="bt-calc" disabled>⚗ Calcular resultados do cruzamento</button>
+    </div>
+
+    <div class="bloco" id="bloco-res" hidden>
+      <div class="bloco-cab">
+        <span class="num">02</span>
+        <div><small>Resultado</small><h2 id="tit-res">Possibilidades</h2></div>
+        <div class="acoes-cab">
+          <label class="busca-mini"><input id="filtro-res" placeholder="Filtrar filhotes…" autocomplete="off"></label>
+        </div>
+      </div>
+      <p class="nota" id="fonte-res"></p>
+      <div class="barra-poss" id="barra-poss" aria-label="Barra de possibilidades"></div>
+      <div class="legenda" id="legenda"></div>
+      <div class="grade-res" id="grade-res"></div>
+      <div id="trancados"></div>
+      <div class="reg-cta"><span>O jogo mostra outra lista para este casal?</span><button class="bt-sec" id="bt-registrar">✎ Registrar o que o jogo mostra</button></div>
+      <div class="reg" id="reg" hidden>
+        <h3>Registrar resultados do jogo: <span id="reg-tit"></span></h3>
+        <p class="nota">Abra o casal no jogo, toque em “Possíveis resultados” e marque aqui todos os filhotes que aparecem. Marque “Indisponível” nos que o jogo mostra bloqueados. O nível, o fortalecer e as vantagens escolhidos acima são salvos junto.</p>
+        <div class="reg-sel" id="reg-sel"></div>
+        <input class="busca" id="reg-busca" placeholder="Buscar filhote para adicionar (mín. 2 letras)…" autocomplete="off">
+        <div class="grade-drag" id="reg-res"></div>
+        <div class="meus-acoes"><button class="bt-calc" id="reg-salva">Salvar como confirmado</button><button class="bt-sec" id="reg-cancela">Cancelar</button><span class="nota" id="reg-msg"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA: ALVO -->
+  <section id="aba-alvo" class="painel-aba" hidden>
+    <div class="bloco">
+      <div class="bloco-cab">
+        <span class="num">01</span>
+        <div><small>Busca reversa</small><h1>Qual casal gera o dragão que eu quero?</h1></div>
+      </div>
+      <div class="alvo-linha">
+        <button class="alvo-esc" id="alvo-esc"></button>
+        <div class="alvo-txt">
+          <p>Escolha o dragão desejado. A calculadora testa todos os pares possíveis da base, usando o nível que você definir, e ordena pela maior chance.</p>
+          <label class="campo"><span>Nível dos pais</span><select id="alvo-nivel"></select></label>
+        </div>
+      </div>
+      <div id="alvo-res"></div>
+    </div>
+  </section>
+
+  <!-- ABA: ROTAS -->
+  <section id="aba-rotas" class="painel-aba" hidden>
+    <div class="bloco rotas">
+      <aside class="r-lista">
+        <b class="r-tit">Escolha o dragão</b>
+        <input class="busca" id="busca-rota" placeholder="Buscar por nome…" autocomplete="off">
+        <div class="filtros mini-f" id="filtros-rota"></div>
+        <div class="r-itens" id="r-itens"></div>
+        <button class="bt-mais" id="r-mais">+ Carregar mais dragões</button>
+        <small class="r-cont" id="r-cont"></small>
+      </aside>
+      <div class="r-painel" id="r-painel"></div>
+    </div>
+  </section>
+
+  <!-- ABA: LISTA -->
+  <section id="aba-lista" class="painel-aba" hidden>
+    <div class="bloco">
+      <div class="bloco-cab">
+        <span class="num">01</span>
+        <div><small>Enciclopédia</small><h1>Todos os dragões</h1></div>
+      </div>
+      <div class="linha-busca"><input class="busca" id="busca-lista" placeholder="Buscar por nome em português ou inglês…" autocomplete="off"><span class="cont" id="cont-lista"></span></div>
+      <div class="filtros" id="filtros-lista"></div>
+      <div class="grade-drag" id="grade-lista"></div>
+    </div>
+  </section>
+
+  <div class="bloco meus" id="meus"></div>
+  <p class="nota" id="nota-base"></p>
+</main>
+
+<!-- SELETOR DE DRAGÃO -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-tit">
+    <div class="modal-cab">
+      <h3 id="modal-tit">Escolher dragão</h3>
+      <button class="fechar" id="modal-fechar" aria-label="Fechar">✕</button>
+    </div>
+    <div class="linha-busca"><input class="busca" id="modal-busca" placeholder="Buscar por nome (ex.: Vulcânico, Pirata, Cristal)…" autocomplete="off"><span class="cont" id="cont-modal"></span></div>
+    <div class="filtros" id="filtros-modal"></div>
+    <div class="grade-drag" id="grade-modal"></div>
+  </div>
+</div>
+
+<script src="dragoes.js"></script>
+<script src="rotas.js"></script>
+<script src="confirmados.js"></script>
+<script src="motor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
