@@ -33,21 +33,12 @@ function criaMotor(D, TABELA, CONF){
 
   function poderPai(d,c){ if(!d) return 0; return PTS_RAR[d.rar] + c.lv/4 + c.emp*5 + (c.perk?(c.perk===1?6:12)*Math.max(1,c.qt):0); }
 
-  /* Devolve {lista:[{d,p}], trancados:[{d,req}], fonte:'tabela'|'regras'|'reserva'} */
+  /* Devolve {lista:[{d,p,jogo?}], trancados:[{d,req,tipo}], fonte:'tabela'|'regras'|'reserva', conf} */
   function cruzar(a,b,lv,poder,ignorarPoder){
     const ca=a.el.includes('lenda'), cb=b.el.includes('lenda');
     const sa=new Set(a.el), sb=new Set(b.el);
     let cands=[], fonte='regras';
-    // 0. Casal confirmado no jogo: a lista do jogo vence qualquer regra
     const conf=CONF(a,b);
-    if(conf){
-      const lista=[], trancados=[];
-      for(const k of conf.filhos){ const d=POR.get(k); if(!d) continue;
-        const r=RAR[d.rar]; let w=r.w*Math.max(0.05,1+poder/100*r.k); if(a.k===b.k&&d.k===a.k) w*=2;
-        if((conf.bloq||[]).includes(k) && !ignorarPoder && poder<=(conf.poderRef||0)) trancados.push({d,req:(conf.req||{})[k]||0,tipo:'conf'}); else lista.push({d,w}); }
-      const tot=lista.reduce((s,x)=>s+x.w,0); lista.forEach(x=>x.p=x.w/tot*100); lista.sort((x,y)=>y.p-x.p);
-      return {lista,trancados,fonte:'confirmado',conf};
-    }
     const tabela = elemental(a)&&elemental(b) ? TABELA[chaveTab(a,b)] : null;
     if(tabela){ cands=tabela.map(([k,n])=>({d:POR.get(k),n})).filter(x=>x.d); if(cands.length) fonte='tabela'; }
     if(!cands.length){
@@ -69,9 +60,17 @@ function criaMotor(D, TABELA, CONF){
       if(cands.length) fonte='reserva';
     }
     for(const d of ALMAS) if(d.alma.some(([x,y])=>(x===a.k&&y===b.k)||(x===b.k&&y===a.k))) cands.push({d,n:0,alma:1});
+    // Casal confirmado no jogo: SOMA os filhotes vistos no jogo aos do site (não apaga nenhum)
+    const confK=new Set(conf?conf.filhos:[]), bloqK=new Set(conf?(conf.bloq||[]):[]);
+    if(conf) for(const k of conf.filhos){ const d=POR.get(k); if(d&&!cands.some(c=>c.d.k===k)) cands.push({d,n:0}); }
     const lista=[], trancados=[], vistos=new Set();
     for(const {d,n,alma} of cands){
       if(vistos.has(d.k)) continue; vistos.add(d.k);
+      const cj=confK.has(d.k);
+      if(cj){ const r=RAR[d.rar]; let w=r.w*Math.max(0.05,1+poder/100*r.k); if(a.k===b.k&&d.k===a.k) w*=2;
+        if(bloqK.has(d.k)&&!ignorarPoder&&poder<=(conf.poderRef||0)) trancados.push({d,req:(conf.req||{})[d.k]||0,tipo:'conf',jogo:1});
+        else lista.push({d,w,jogo:1});
+        continue; }
       if(n && lv<n){ trancados.push({d,req:n,tipo:'nivel'}); continue; }
       const r=RAR[d.rar];
       let w=r.w*Math.max(0.05,1+poder/100*r.k);
@@ -83,7 +82,7 @@ function criaMotor(D, TABELA, CONF){
     lista.forEach(x=>x.p=x.w/tot*100);
     lista.sort((x,y)=>y.p-x.p);
     trancados.sort((x,y)=>x.req-y.req||x.d.nome.localeCompare(y.d.nome));
-    return {lista,trancados,fonte};
+    return {lista,trancados,fonte,conf};
   }
   return {POR,CRIAVEIS,cruzar,poderPai,elemental,ELEMENTAL};
 }

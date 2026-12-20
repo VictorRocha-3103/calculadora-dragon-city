@@ -221,3 +221,6 @@ button.card-d:hover{border-color:var(--teal)}
 .meu{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linha);padding:8px 0;font-size:14px}
 .meu button{background:none;border:1px solid var(--linha);border-radius:8px;color:var(--mute);padding:6px 10px;min-height:36px}
 .reg[hidden]{display:none}
+.mini-selo{font-size:11px;padding:1px 6px;margin-left:6px;vertical-align:3px}
+.res.tranc .mini-selo{margin:0 0 3px;display:inline-block}
+.res.jogo{border-color:#2a8a66}
