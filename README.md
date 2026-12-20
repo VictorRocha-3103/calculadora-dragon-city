@@ -1,4 +1,4 @@
-# Criadouro: calculadora de cruzamentos de Dragon City
+# Dragon Breeding: calculadora de cruzamentos de Dragon City
 
 Site estático (HTML, CSS e JavaScript, sem servidor). Abra `index.html` ou hospede a pasta em qualquer serviço de sites estáticos.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calculadora de cruzamentos Dragon City</title>
+<title>Dragon Breeding · Calculadora de cruzamentos Dragon City</title>
 <meta name="claude:search" content="Calculadora de cruzamentos de dragões em português, com tema escuro. Escolha dois dragões pais, ajuste nível, empoderamento e vantagem de cruzamento, e veja a barra de possibilidades com a chance de cada filhote. Também mostra quais pares geram um dragão desejado. Lembra um simulador de criação ou tabela de breeding.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,10 +14,11 @@
   <div class="wrap topo-in">
     <div class="marca">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c6 6 14 8 18 6-2 8-6 12-10 14 4 2 6 6 6 12-6-4-10-4-14-2-4-2-8-2-14 2 0-6 2-10 6-12-4-2-8-6-10-14 4 2 12 0 18-6z" fill="currentColor"/></svg>
-      <div><b>Criadouro</b><span>Calculadora de cruzamentos</span></div>
+      <div><b>Dragon Breeding</b><span>Calculadora de cruzamentos</span></div>
     </div>
     <nav class="abas" role="tablist">
       <button class="aba ativa" data-aba="cruzar" role="tab">Cruzar pais</button>
+      <button class="aba" data-aba="populares" role="tab">Populares</button>
       <button class="aba" data-aba="alvo" role="tab">Como obter um dragão</button>
       <button class="aba" data-aba="rotas" role="tab">Rotas por dragão</button>
       <button class="aba" data-aba="lista" role="tab">Todos os dragões</button>
@@ -98,6 +99,26 @@
     </div>
   </section>
 
+  <!-- ABA: POPULARES -->
+  <section id="aba-populares" class="painel-aba" hidden>
+    <div class="bloco">
+      <div class="bloco-cab">
+        <span class="num">01</span>
+        <div><small>Comunidade</small><h1>Dragões mais buscados</h1></div>
+      </div>
+      <p class="pop-fonte">Ranking das páginas de dragões criáveis com mais atividade da comunidade na Wiki de Dragon City. Toque num dragão para ver o casal que o gera.</p>
+      <div class="pop-grade" id="pop-buscados"></div>
+    </div>
+    <div class="bloco">
+      <div class="bloco-cab">
+        <span class="num">02</span>
+        <div><small>Comunidade</small><h1>Cruzamentos mais feitos</h1></div>
+      </div>
+      <p class="pop-fonte">Os casais que mais aparecem nas rotas para chegar aos outros dragões: são os cruzamentos que todo jogador acaba repetindo.</p>
+      <div class="pop-lista" id="pop-feitos"></div>
+    </div>
+  </section>
+
   <!-- ABA: ROTAS -->
   <section id="aba-rotas" class="painel-aba" hidden>
     <div class="bloco rotas">
@@ -145,6 +166,7 @@
 
 <script src="dragoes.js"></script>
 <script src="rotas.js"></script>
+<script src="populares.js"></script>
 <script src="confirmados.js"></script>
 <script src="motor.js"></script>
 <script src="app.js"></script>

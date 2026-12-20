@@ -302,13 +302,31 @@ $('#r-itens').addEventListener('click',e=>{const b=e.target.closest('.r-item'); 
 $('#r-painel').addEventListener('click',e=>{const b=e.target.closest('.r-usar'); if(!b) return;
   S.pais=[POR.get(b.dataset.a),POR.get(b.dataset.b)]; S.calculado=true; mudaAba('cruzar'); atualiza(); $('#bloco-res').scrollIntoView({behavior:'smooth'});});
 
+/* ===== Aba Populares ===== */
+const POP = window.POPULARES||{buscados:[],feitos:[]};
+function desenhaPopulares(){
+  $('#pop-buscados').innerHTML=POP.buscados.map(([k],i)=>{ const d=POR.get(k), r=ROTAS[k]; if(!d) return '';
+    const a=r&&POR.get(r[1]), b=r&&POR.get(r[2]);
+    return `<button class="pop-card" data-k="${esc(k)}"><span class="pop-pos">${i+1}</span><span class="mini">${foto(d)}</span><b>${esc(d.nome)}</b><span class="meta">${rar(d)}</span>${a&&b?`<small>${esc(a.nome)} + ${esc(b.nome)}</small>`:''}</button>`; }).join('');
+  $('#pop-feitos').innerHTML=POP.feitos.map(([ka,kb,kf,n],i)=>{ const a=POR.get(ka), b=POR.get(kb), f=POR.get(kf); if(!a||!b||!f) return '';
+    return `<div class="pop-par"><span class="pop-pos">${i+1}</span>
+      <span class="r-d"><span class="mini">${foto(a)}</span><b>${esc(a.nome)}</b></span><span class="r-op">+</span>
+      <span class="r-d"><span class="mini">${foto(b)}</span><b>${esc(b.nome)}</b></span><span class="r-op">→</span>
+      <span class="r-d"><span class="mini">${foto(f)}</span><b>${esc(f.nome)}</b><small class="ouro">${RAR[f.rar].n}</small></span>
+      <span class="pop-acao"><small>Usado em ${n} rotas</small><button class="bt-sec" data-a="${esc(ka)}" data-b="${esc(kb)}">Usar casal</button></span></div>`; }).join('');
+}
+$('#pop-buscados').addEventListener('click',e=>{ const b=e.target.closest('.pop-card'); if(!b) return; S.rota=rSel=b.dataset.k; mudaAba('rotas'); });
+$('#pop-feitos').addEventListener('click',e=>{ const b=e.target.closest('button[data-a]'); if(!b) return;
+  S.pais=[POR.get(b.dataset.a),POR.get(b.dataset.b)]; S.calculado=true; mudaAba('cruzar'); atualiza(); $('#bloco-res').scrollIntoView({behavior:'smooth'}); });
+
 /* ===== Abas (com #hash) ===== */
 function mudaAba(a){
-  if(!['cruzar','alvo','rotas','lista'].includes(a)) a='cruzar';
+  if(!['cruzar','populares','alvo','rotas','lista'].includes(a)) a='cruzar';
   S.aba=a; document.querySelectorAll('.aba').forEach(b=>b.classList.toggle('ativa',b.dataset.aba===a));
   document.querySelectorAll('.painel-aba').forEach(p=>p.hidden=p.id!=='aba-'+a);
   if(a==='lista'){ limite=120; soCria=false; chips($('#filtros-lista'),gradeLista); gradeLista(); }
   if(a==='alvo') desenhaAlvo();
+  if(a==='populares') desenhaPopulares();
   if(a==='rotas'){ rSel=S.rota||rSel; desenhaListaRotas(); desenhaRota(); }
   if(location.hash!=='#'+a) history.replaceState(null,'','#'+a);
   salva();

@@ -224,3 +224,19 @@ button.card-d:hover{border-color:var(--teal)}
 .mini-selo{font-size:11px;padding:1px 6px;margin-left:6px;vertical-align:3px}
 .res.tranc .mini-selo{margin:0 0 3px;display:inline-block}
 .res.jogo{border-color:#2a8a66}
+/* Populares */
+.pop-fonte{color:var(--mute);font-size:14px;margin:-6px 0 16px;max-width:760px}
+.pop-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pop-card{position:relative;background:var(--card2);border:1px solid var(--linha);border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.pop-card:hover{border-color:var(--teal)}
+.pop-card .mini{width:84px;height:76px}
+.pop-card .mini svg,.pop-card .mini img{width:100%;height:100%;object-fit:contain}
+.pop-card b{font-size:14px;line-height:1.2}
+.pop-card small{font-size:12px;color:var(--teal);line-height:1.3}
+.pop-pos{font-weight:700;color:var(--ouro);font-size:13px;min-width:26px;height:26px;border-radius:8px;background:#f4c14d1a;display:inline-flex;align-items:center;justify-content:center}
+.pop-card .pop-pos{position:absolute;top:8px;left:8px}
+.pop-lista{display:grid;gap:10px}
+.pop-par{display:grid;grid-template-columns:30px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
+.pop-acao{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pop-acao small{color:var(--mute);font-size:12px}
+@media(max-width:700px){.pop-par{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) 16px minmax(0,1fr)}.pop-par>.pop-pos{grid-column:1/-1}.pop-acao{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}}
