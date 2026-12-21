@@ -438,3 +438,20 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none
   *,*::before,*::after{animation:none!important;transition:none!important}
   .hero h1{color:var(--ink);background:none}
 }
+/* Seletor de dragão no celular: tela cheia, filtros recolhidos e lista sempre visível */
+.modal{z-index:30}
+#grade-modal{min-height:0}
+.bt-filtros{display:none;min-height:46px;white-space:nowrap}
+body.modal-aberto{overflow:hidden}
+@media(max-width:700px){
+  .modal{padding:0;place-items:stretch}
+  .modal-caixa{width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;border:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  .modal-cab{margin-bottom:6px}
+  .modal .linha-busca{flex-wrap:nowrap}
+  .modal .linha-busca .cont{display:none}
+  .bt-filtros{display:inline-flex;align-items:center}
+  #filtros-modal{display:none;max-height:38vh;overflow:auto;margin:6px 0}
+  #filtros-modal.abre{display:flex}
+  #grade-modal{flex:1;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+  #grade-modal .card-d .mini{width:68px;height:68px}
+}

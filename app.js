@@ -153,14 +153,16 @@ function grade(box,lista,btn){
   box.innerHTML=(lista.length?lista.slice(0,limite).map(d=>cardD(d,btn)).join(''):'<p class="vazio-res">Nenhum dragão encontrado.</p>')
     +(lista.length>limite?`<button class="bt-sec mais" data-mais="1">Mostrar mais (${lista.length-limite} restantes)</button>`:'');
 }
-function gradeModal(){ const l=filtrados($('#modal-busca').value); $('#cont-modal').textContent=l.length+' dragões'; grade($('#grade-modal'),l,true); }
+function gradeModal(){ const n=fEl.size+fRar.size+(soCria?1:0); $('#bt-filtros-modal').textContent=n?`Filtros (${n})`:'Filtros'; const l=filtrados($('#modal-busca').value); $('#cont-modal').textContent=l.length+' dragões'; grade($('#grade-modal'),l,true); }
 function abreModal(alvo){
-  alvoModal=alvo; limite=120; $('#modal').hidden=false; $('#modal-busca').value='';
+  alvoModal=alvo; limite=120; $('#modal').hidden=false; $('#modal-busca').value=''; document.body.classList.add('modal-aberto');
+  $('#filtros-modal').classList.remove('abre'); $('#bt-filtros-modal').setAttribute('aria-expanded','false');
   $('#modal-tit').textContent=alvo==='alvo'?'Qual dragão você quer obter?':`Escolher pai ${alvo+1}`;
   if(alvo==='alvo') soCria=true;
-  chips($('#filtros-modal'),gradeModal); gradeModal(); setTimeout(()=>$('#modal-busca').focus(),30);
+  chips($('#filtros-modal'),gradeModal); gradeModal(); if(innerWidth>700) setTimeout(()=>$('#modal-busca').focus(),30);
 }
-const fechaModal=()=>{ $('#modal').hidden=true; };
+const fechaModal=()=>{ $('#modal').hidden=true; document.body.classList.remove('modal-aberto'); };
+$('#bt-filtros-modal').onclick=e=>{ const f=$('#filtros-modal'), ab=f.classList.toggle('abre'); e.currentTarget.setAttribute('aria-expanded',ab); };
 $('#modal-busca').addEventListener('input',()=>{limite=120;gradeModal();});
 $('#modal-fechar').onclick=fechaModal;
 $('#modal').addEventListener('click',e=>{
