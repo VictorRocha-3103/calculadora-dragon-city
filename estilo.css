@@ -350,3 +350,91 @@ button.card-d:hover{border-color:var(--teal)}
   .hero-d{width:60px;height:54px}.hd4,.hd5{display:none}.sug-it{grid-template-columns:42px minmax(0,1fr) auto}.sug-it .rar{display:none}}
 @media(max-width:700px){.abas{grid-template-columns:repeat(7,minmax(0,1fr))}.aba{font-size:10px}.aba svg{width:21px;height:21px}}
 .sug[hidden]{display:none}
+
+/* ===================== Movimento ===================== */
+/* Fundo vivo: auroras que se movem devagar e brasas subindo */
+body{position:relative}
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;
+  background:radial-gradient(35% 30% at 20% 20%,#1fa08a22,transparent 70%),radial-gradient(30% 28% at 80% 30%,#2459d622,transparent 70%),radial-gradient(32% 30% at 60% 85%,#e8452c18,transparent 70%);
+  animation:aurora 26s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(4%,-3%) rotate(6deg)}100%{transform:translate(-4%,3%) rotate(-5deg)}}
+.brasas{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.brasas i{position:absolute;bottom:-12px;width:4px;height:4px;border-radius:50%;background:var(--c,#3fe0c5);box-shadow:0 0 8px var(--c,#3fe0c5);opacity:0;animation:sobe var(--t,14s) linear infinite;animation-delay:var(--d,0s)}
+@keyframes sobe{0%{transform:translate(0,0);opacity:0}10%{opacity:.7}80%{opacity:.35}100%{transform:translate(var(--x,30px),-105vh);opacity:0}}
+
+/* Troca de aba */
+.painel-aba:not([hidden]){animation:entraAba .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes entraAba{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Cartões entrando em cascata */
+:is(.grade-drag,.ini-cards,.ini-alta,.pop-grade,.pop-lista,.grade-res,.ini-num,.ini-passos,.col-rar,.r-itens,.ini-cont-l)>*{animation:surge .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes surge{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+:is(.grade-drag,.ini-cards,.ini-alta,.pop-grade,.pop-lista,.grade-res,.ini-num,.ini-passos,.col-rar,.r-itens,.ini-cont-l)>:nth-child(2){animation-delay:.04s}
+:is(.grade-drag,.ini-cards,.ini-alta,.pop-grade,.pop-lista,.grade-res,.ini-num,.ini-passos,.col-rar,.r-itens,.ini-cont-l)>:nth-child(3){animation-delay:.08s}
+:is(.grade-drag,.ini-cards,.ini-alta,.pop-grade,.pop-lista,.grade-res,.ini-num,.ini-passos,.col-rar,.r-itens,.ini-cont-l)>:nth-child(4){animation-delay:.12s}
+:is(.grade-drag,.ini-cards,.ini-alta,.pop-grade,.pop-lista,.grade-res,.ini-num,.ini-passos,.col-rar,.r-itens,.ini-cont-l)>:nth-child(5){animation-delay:.16s}
+:is(.grade-drag,.ini-cards,.ini-alta,.pop-grade,.pop-lista,.grade-res,.ini-num,.ini-passos,.col-rar,.r-itens,.ini-cont-l)>:nth-child(6){animation-delay:.2s}
+:is(.grade-drag,.ini-cards,.ini-alta,.pop-grade,.pop-lista,.grade-res,.ini-num,.ini-passos,.col-rar,.r-itens,.ini-cont-l)>:nth-child(7){animation-delay:.24s}
+:is(.grade-drag,.ini-cards,.ini-alta,.pop-grade,.pop-lista,.grade-res,.ini-num,.ini-passos,.col-rar,.r-itens,.ini-cont-l)>:nth-child(8){animation-delay:.28s}
+:is(.grade-drag,.ini-cards,.ini-alta,.pop-grade,.pop-lista,.grade-res,.ini-num,.ini-passos,.col-rar,.r-itens,.ini-cont-l)>:nth-child(n+9){animation-delay:.32s}
+
+/* Passar o mouse: cartão sobe, brilha e o dragão cresce */
+:is(.card-d,.pop-card,.ini-card,.r-item,.res,.pop-par,.ini-c,.ini-num>div){transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s}
+:is(button.card-d,.pop-card,.ini-card,.r-item,.res,.pop-par,.ini-c):hover{transform:translateY(-4px);box-shadow:0 12px 28px #0008,0 0 0 1px #3fe0c544,0 0 24px #3fe0c522}
+:is(.card-d,.pop-card,.r-item,.res,.pop-par,.ini-c) .mini svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+:is(button.card-d,.pop-card,.r-item,.res,.pop-par,.ini-c):hover .mini svg{transform:scale(1.1) rotate(-3deg)}
+.ini-card:hover .ini-ic{animation:pula .5s}
+@keyframes pula{30%{transform:translateY(-6px) rotate(-8deg)}60%{transform:translateY(1px)}}
+.chip{transition:transform .12s,background .2s,border-color .2s}
+.chip:active,.aba:active,.bt-sec:active{transform:scale(.95)}
+
+/* Pais: o dragão respira e entra com um pulo quando é trocado */
+.palco::after{content:"";position:absolute;left:50%;bottom:16%;width:170px;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#3fe0c555,transparent 70%);animation:aura 3s ease-in-out infinite}
+@keyframes aura{50%{transform:translateX(-50%) scale(1.25);opacity:.55}}
+.palco .foto{position:relative;z-index:1;animation:respira 4s ease-in-out infinite}
+.palco .foto.novo{animation:chega .6s cubic-bezier(.2,1.4,.4,1) both,respira 4s ease-in-out .6s infinite}
+@keyframes respira{50%{transform:translateY(-8px) scale(1.02)}}
+@keyframes chega{0%{opacity:0;transform:translateY(30px) scale(.6)}100%{opacity:1;transform:none}}
+.vazio{animation:chama 2.4s ease-in-out infinite}
+@keyframes chama{50%{border-color:var(--teal);box-shadow:0 0 22px #3fe0c533}}
+
+/* Medidor de poder com brilho correndo */
+.medidor div{position:relative;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.medidor div::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff8,transparent);background-size:60px 100%;background-repeat:no-repeat;animation:brilho 2.2s linear infinite}
+@keyframes brilho{from{background-position:-60px 0}to{background-position:calc(100% + 60px) 0}}
+#niveis-poder li{transition:color .3s,transform .3s}
+#niveis-poder li.on{transform:translateX(3px)}
+
+/* Botão principal: reflexo passando e pulso quando os pais estão prontos */
+.bt-calc{position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s}
+.bt-calc:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 26px #3fe0c544}
+.bt-calc:not(:disabled):active{transform:scale(.97)}
+.bt-calc:not(:disabled)::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-20deg);animation:reflexo 3.2s ease-in-out infinite}
+@keyframes reflexo{0%,60%{left:-60%}100%{left:130%}}
+#bt-calc:not(:disabled){animation:chama-bt 2s ease-in-out infinite}
+@keyframes chama-bt{50%{box-shadow:0 0 0 6px #3fe0c522,0 0 28px #3fe0c544}}
+
+/* Ovo chocando antes do resultado */
+.chocando{display:grid;place-items:center;gap:10px;padding:34px 0;color:var(--mute);font-weight:600}
+.chocando svg{width:90px;height:90px;animation:balanca .7s ease-in-out infinite;filter:drop-shadow(0 8px 22px #3fe0c555)}
+@keyframes balanca{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+/* Barra de possibilidades crescendo */
+.barra-poss div{animation:cresce .8s cubic-bezier(.2,.8,.2,1) both}
+.barra-poss div:nth-child(2){animation-delay:.08s}.barra-poss div:nth-child(3){animation-delay:.16s}.barra-poss div:nth-child(4){animation-delay:.24s}.barra-poss div:nth-child(n+5){animation-delay:.3s}
+@keyframes cresce{from{width:0}}
+.res .fio{animation:cresce 1s cubic-bezier(.2,.8,.2,1) .3s both}
+
+/* Tela inicial */
+.hero-ovo svg{animation:ovo 3.6s ease-in-out infinite;transform-origin:50% 85%}
+@keyframes ovo{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-7deg)}82%{transform:rotate(6deg)}88%{transform:rotate(-3deg)}}
+.hero-ovo::before{content:"";position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(#3fe0c533,transparent 65%);animation:aura2 3.6s ease-in-out infinite}
+@keyframes aura2{50%{transform:scale(1.15);opacity:.6}}
+.hero h1{background:linear-gradient(90deg,#e8eef7 0%,#e8eef7 40%,#3fe0c5 50%,#e8eef7 60%,#e8eef7 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:titulo 6s linear infinite}
+@keyframes titulo{from{background-position:100% 0}to{background-position:-150% 0}}
+.marca svg{transition:transform .3s}.marca:hover svg{animation:balanca .6s ease-in-out}
+.aba.ativa svg{animation:pula .45s}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .hero h1{color:var(--ink);background:none}
+}

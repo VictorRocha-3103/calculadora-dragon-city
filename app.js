@@ -38,12 +38,19 @@ function silhueta(d){
 }
 /* As fotos ficam em folhas de 16 colunas (folhas/folhaN.webp); cada dragão aponta para [folha, posição]. */
 const FOLHAS = window.FOLHAS||[];
-function foto(d){
+/* Fotos em SVG: o quadro é sempre quadrado e o dragão fica inteiro e centralizado, sem esticar.
+   Folhas pequenas: 16 colunas de 128 px. Folhas HD (hd/hN.webp): 4x4 de 256 px, na mesma ordem.
+   Na versão HD a foto pequena aparece na hora e a HD cobre por cima quando termina de carregar. */
+const NSPR = D.reduce((m,d)=>d.img?Math.max(m,d.img[0]*256+d.img[1]+1):m,0);
+function foto(d,hd){
   if(!d) return '';
   if(d.imgx) return `<img src="extras/${esc(d.k)}.webp" alt="" loading="lazy">`;
   if(!d.img) return silhueta(d);
-  const [f,i]=d.img, lin=FOLHAS[f]||16, c=i%16, l=Math.floor(i/16);
-  return `<span class="spr" role="img" aria-label="${esc(d.nome)}" style="background-image:url(folhas/folha${f}.webp);background-size:1600% ${lin*100}%;background-position:${c/15*100}% ${lin>1?l/(lin-1)*100:0}%"></span>`;
+  const [f,i]=d.img, lin=FOLHAS[f]||16, c=i%16, l=Math.floor(i/16), nome=esc(d.nome);
+  const peq=`<image href="folhas/folha${f}.webp" x="${-c*128}" y="${-l*128}" width="2048" height="${lin*128}"/>`;
+  if(!hd) return `<svg class="spr" viewBox="0 0 128 128" role="img" aria-label="${nome}">${peq}</svg>`;
+  const g=f*256+i, h=g>>4, j=g&15, linH=Math.min(4,Math.ceil((NSPR-h*16)/4));
+  return `<svg class="spr hd" viewBox="0 0 128 128" role="img" aria-label="${nome}">${peq}<image href="hd/h${h}.webp" x="${-(j%4)*128}" y="${-(j>>2)*128}" width="512" height="${linH*128}"/></svg>`;
 }
 /* Ícones oficiais dos elementos (Wiki de Dragon City), em el/<elemento>.webp */
 const icEl = (e,cls='ic-el')=>EL[e]?`<img class="${cls}" src="el/${e}.webp" alt="" loading="lazy">`:'';
@@ -70,11 +77,12 @@ const NIVEIS=Array.from({length:70},(_,i)=>({v:i+1,n:i+1}));
 const EMP=Array.from({length:6},(_,i)=>({v:i,n:i}));
 const QT=Array.from({length:3},(_,i)=>({v:i+1,n:i+1}));
 const VAZIO=`<svg viewBox="0 0 120 100"><path fill="#1b2a40" d="M30 70c-8-2-14-10-12-20 6 6 12 6 16 4-6-10-2-24 10-30-2 8 2 12 6 14 2-10 10-18 22-18-4 6-4 10 0 14 8-4 18-2 24 6-8 0-12 4-12 8 10 2 16 10 16 20-6-4-12-4-16-2 2 8-2 16-10 20l4 10h-10l-4-8c-6 2-14 2-20 0l-4 8H40l4-10c-6-2-10-6-14-6z"/><text x="60" y="62" text-anchor="middle" font-size="44" font-weight="700" fill="#f4c14d">?</text></svg>`;
+const ultPai=[null,null];
 function desenhaPai(i){
-  const d=S.pais[i], c=S.cfg[i];
+  const d=S.pais[i], c=S.cfg[i], novo=d&&ultPai[i]!==d.k; ultPai[i]=d?d.k:null;
   $('#pai'+(i+1)).innerHTML=`
   <div class="pai-cab"><i>0${i+1}</i><b>PAI ${i+1}</b><button data-esc="${i}">${d?'Trocar':'+ Escolher'}</button></div>
-  <div class="palco">${d?`<button class="foto" data-esc="${i}" aria-label="Trocar dragão">${foto(d)}</button>`:`<button class="vazio" data-esc="${i}">${VAZIO}Escolher dragão</button>`}</div>
+  <div class="palco">${d?`<button class="foto${novo?' novo':''}" data-esc="${i}" aria-label="Trocar dragão">${foto(d,1)}</button>`:`<button class="vazio" data-esc="${i}">${VAZIO}Escolher dragão</button>`}</div>
   <div class="pai-nome">${d?esc(d.nome):(i?'Escolha o segundo pai':'Escolha o primeiro pai')}${d?`<div class="tags">${rar(d)}${tagsEl(d)}</div>`:''}</div>
   <div class="secao">PODER DE CRUZAMENTO · ${Math.round(poderPai(d,c))} pts</div>
   <div class="campos">
@@ -89,12 +97,19 @@ function atualiza(){
   const ok=S.pais[0]&&S.pais[1];
   $('#bt-calc').disabled=!ok;
   const st=$('#status-pais'); st.textContent=ok?'● Pais prontos':(S.pais[0]||S.pais[1]?'◐ Falta um pai':'○ Escolha os dois pais'); st.classList.toggle('ok',!!ok);
-  const p=poderTotal(); $('#med-poder').style.width=p+'%'; $('#txt-poder').textContent=p+' / 100';
+  const p=poderTotal(); $('#med-poder').style.width=p+'%'; conta($('#txt-poder'),p,' / 100');
   $('#niveis-poder').innerHTML=['E','L','M'].map(r=>`<li class="${p>=RAR[r].req?'on':''}"><i style="background:${RAR[r].c}"></i>${r==='M'?'Mítico e Heroico':RAR[r].n} · ${RAR[r].req}</li>`).join('');
   if(S.calculado&&ok) resultado(); else $('#bloco-res').hidden=true;
   salva();
 }
 
+/* Números que contam até o valor (respeita quem pediu menos movimento) */
+const MENOS = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function conta(el,ate,suf=''){ const de=+(el.dataset.v||0); el.dataset.v=ate;
+  if(MENOS||de===ate){ el.textContent=ate.toLocaleString('pt-BR')+suf; return; }
+  const t0=performance.now(), dur=600; cancelAnimationFrame(el._raf);
+  const passo=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=Math.round(de+(ate-de)*e).toLocaleString('pt-BR')+suf; if(k<1) el._raf=requestAnimationFrame(passo); };
+  el._raf=requestAnimationFrame(passo); }
 /* ===== Resultado ===== */
 function resultado(){
   const [a,b]=S.pais, lv=Math.min(S.cfg[0].lv,S.cfg[1].lv), r=cruzar(a,b,lv,poderTotal()), res=r.lista;
@@ -160,7 +175,14 @@ addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#modal').hidden) fechaM
 /* ===== Aba Cruzar ===== */
 $('.pais').addEventListener('click',e=>{ const b=e.target.closest('[data-esc]'); if(b) abreModal(+b.dataset.esc); });
 $('.pais').addEventListener('change',e=>{ const s=e.target; if(!s.dataset.k) return; S.cfg[+s.dataset.i][s.dataset.k]=+s.value; atualiza(); });
-$('#bt-calc').onclick=()=>{ S.calculado=true; atualiza(); $('#bloco-res').scrollIntoView({behavior:'smooth',block:'start'}); };
+$('#bt-calc').onclick=()=>{
+  S.calculado=true; atualiza(); const box=$('#bloco-res'); box.scrollIntoView({behavior:'smooth',block:'start'});
+  if(MENOS) return;
+  const ovo=document.querySelector('.marca svg').outerHTML.replace(/id="h/g,'id="c').replace(/url\(#h/g,'url(#c');
+  const ch=document.createElement('div'); ch.className='chocando'; ch.innerHTML=ovo+'<span>Chocando os ovos…</span>';
+  const filhos=[...box.children]; filhos.forEach(x=>x.style.display='none'); box.prepend(ch);
+  setTimeout(()=>{ ch.remove(); filhos.forEach(x=>x.style.display=''); resultado(); },900);
+};
 $('#bt-trocar').onclick=()=>{ S.pais.reverse(); S.cfg.reverse(); atualiza(); };
 $('#bt-limpar').onclick=()=>{ S.pais=[null,null]; S.cfg=[CFG0(),CFG0()]; S.calculado=false; atualiza(); };
 $('#filtro-res').addEventListener('input',()=>S.calculado&&resultado());
@@ -228,8 +250,8 @@ desenhaMeus();
 $('#alvo-nivel').innerHTML=opcoes(NIVEIS,S.alvoLv);
 function desenhaAlvo(){
   const t=POR.get(S.alvo), box=$('#alvo-res');
-  if(t&&t.onde){ $('#alvo-esc').innerHTML=`${foto(t)}<span>${esc(t.nome)}</span>`; box.innerHTML=`<p class="vazio-res">${esc(t.nome)} só nasce ${t.onde==='santuario'?'no Santuário de Procriação':'no Mundo Antigo'}, não no cruzamento normal.</p>`; return; }
-  $('#alvo-esc').innerHTML=t?`${foto(t)}<span>${esc(t.nome)}</span>`:`${VAZIO}<span>Escolher dragão</span>`;
+  if(t&&t.onde){ $('#alvo-esc').innerHTML=`${foto(t,1)}<span>${esc(t.nome)}</span>`; box.innerHTML=`<p class="vazio-res">${esc(t.nome)} só nasce ${t.onde==='santuario'?'no Santuário de Procriação':'no Mundo Antigo'}, não no cruzamento normal.</p>`; return; }
+  $('#alvo-esc').innerHTML=t?`${foto(t,1)}<span>${esc(t.nome)}</span>`:`${VAZIO}<span>Escolher dragão</span>`;
   if(!t){ box.innerHTML='<p class="vazio-res">Escolha um dragão para ver os melhores casais.</p>'; return; }
   const cab=`<div class="alvo-info"><h3>${esc(t.nome)}</h3><div class="meta">${rar(t)}${tagsEl(t)}</div><p class="nota">${esc(t.en)}${t.tempo?' · cruzamento: '+esc(t.tempo):''}</p></div>`;
   if(!t.cria){ box.innerHTML=cab+`<p class="vazio-res">${esc(t.nome)} não nasce de cruzamento. Ele vem de eventos, loja, Árvore da Vida (orbes) ou recompensas.</p>`; return; }
@@ -292,7 +314,7 @@ function paiTxt(k){ const r=ROTAS[k]; const d=POR.get(k);
 function desenhaRota(){
   const box=$('#r-painel'), t=POR.get(rSel);
   if(!t){ box.innerHTML='<div class="r-vazio">Escolha um dragão na lista para ver a rota de cruzamento.</div>'; return; }
-  const cab=(extra)=>`<div class="r-cab"><span class="mini">${foto(t)}</span><div><small>ROTA PARA</small><h2>${esc(t.nome)}</h2><div class="meta">${rar(t)}${tagsEl(t)}</div></div>${extra||''}</div>`;
+  const cab=(extra)=>`<div class="r-cab"><span class="mini">${foto(t,1)}</span><div><small>ROTA PARA</small><h2>${esc(t.nome)}</h2><div class="meta">${rar(t)}${tagsEl(t)}</div></div>${extra||''}</div>`;
   const r=ROTAS[t.k];
   if(!r){ box.innerHTML=cab()+`<p class="vazio-res">${esc(t.nome)} ${t.onde?(t.onde==='santuario'?'só nasce no Santuário de Procriação':'só nasce no Mundo Antigo'):t.cria?'é criável, mas precisa de um pai que não nasce de cruzamento (por exemplo de Felicidade, Caos ou Lendário). Use a aba “Como obter um dragão” para ver casais diretos':'não nasce de cruzamento: vem de eventos, loja, orbes ou recompensas'}.</p>`; return; }
   if(r[0]===0){ box.innerHTML=cab()+`<p class="vazio-res">${esc(t.nome)} é um elemental básico. Compre na loja ou cruze dois dragões ${esc(EL[t.el[0]].n)}.</p>`; return; }
@@ -404,9 +426,10 @@ const nConf=()=>new Set([...(window.CONFIRMADOS||[]),...lerRegs()].map(c=>parKey
 function desenhaInicio(){
   const pop=(POP.buscados||[]).map(([k])=>POR.get(k)).filter(Boolean);
   $('#hero-arte').innerHTML=`<div class="hero-ovo">${document.querySelector('.marca svg').outerHTML.replace(/id="h/g,'id="i').replace(/url\(#h/g,'url(#i')}</div>`
-    +pop.slice(0,6).map((d,i)=>`<span class="hero-d hd${i}">${foto(d)}</span>`).join('');
+    +pop.slice(0,6).map((d,i)=>`<span class="hero-d hd${i}">${foto(d,1)}</span>`).join('');
   $('#ini-num').innerHTML=[[D.length,'dragões na base'],[CRIAVEIS.length,'nascem de cruzamento'],[Object.keys(ROTAS).length,'rotas prontas'],[nConf(),'casais confirmados no jogo']]
-    .map(([n,t])=>`<div><b>${n.toLocaleString('pt-BR')}</b><span>${t}</span></div>`).join('');
+    .map(([n,t])=>`<div><b data-ate="${n}">0</b><span>${t}</span></div>`).join('');
+  document.querySelectorAll('#ini-num b').forEach(b=>conta(b,+b.dataset.ate));
   const cont=[];
   if(S.pais[0]&&S.pais[1]) cont.push(`<button class="ini-c" data-ir="cruzar"><span class="ini-c-fotos"><span class="mini">${foto(S.pais[0])}</span><span class="mini">${foto(S.pais[1])}</span></span><span><small>Continuar cruzamento</small><b>${esc(S.pais[0].nome)} + ${esc(S.pais[1].nome)}</b></span><span class="r-seta">›</span></button>`);
   const rt=POR.get(S.rota); if(rt) cont.push(`<button class="ini-c" data-rota="${esc(rt.k)}"><span class="ini-c-fotos"><span class="mini">${foto(rt)}</span></span><span><small>Última rota vista</small><b>${esc(rt.nome)}</b></span><span class="r-seta">›</span></button>`);
