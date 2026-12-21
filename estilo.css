@@ -277,3 +277,17 @@ button.card-d:hover{border-color:var(--teal)}
 #col-pode-mais{margin-top:12px;width:100%}
 .tem{color:var(--teal)!important}
 .bt-envia{margin:0;display:inline-flex;align-items:center;text-decoration:none;padding:0 18px;min-height:44px;width:auto}
+/* Ícones oficiais dos elementos */
+.ic-el{width:16px;height:16px;flex:none;display:block;filter:drop-shadow(0 1px 1px #0008)}
+.tag{padding-left:4px}
+.ic-chip{width:22px;height:22px;margin-left:-6px}
+.card-d .els{gap:4px}
+.card-d .els .ic-el{width:20px;height:20px}
+/* Rodapé */
+.rodape{border-top:1px solid var(--linha);margin-top:10px;padding:26px 0 34px;color:var(--mute);font-size:13px}
+.rodape-in{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.rodape .marca-r{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
+.rodape .marca-r svg{width:24px;height:24px;color:var(--teal)}
+.rodape p{margin:0 0 6px;max-width:78ch;line-height:1.5}
+.rodape b{color:var(--ink)}
+.rodape a{color:var(--teal)}

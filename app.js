@@ -45,9 +45,11 @@ function foto(d){
   const [f,i]=d.img, lin=FOLHAS[f]||16, c=i%16, l=Math.floor(i/16);
   return `<span class="spr" role="img" aria-label="${esc(d.nome)}" style="background-image:url(folhas/folha${f}.webp);background-size:1600% ${lin*100}%;background-position:${c/15*100}% ${lin>1?l/(lin-1)*100:0}%"></span>`;
 }
-const tagsEl = d=>d.el.map(e=>`<span class="tag"><i style="background:${EL[e]?.c}"></i>${esc(EL[e]?.n||e)}</span>`).join('');
+/* Ícones oficiais dos elementos (Wiki de Dragon City), em el/<elemento>.webp */
+const icEl = (e,cls='ic-el')=>EL[e]?`<img class="${cls}" src="el/${e}.webp" alt="" loading="lazy">`:'';
+const tagsEl = d=>d.el.map(e=>`<span class="tag">${icEl(e)}${esc(EL[e]?.n||e)}</span>`).join('');
 const rar = d=>`<span class="rar" style="background:${RAR[d.rar].c}">${RAR[d.rar].n}</span>`;
-const bolinhas = d=>`<div class="els">${d.el.map(e=>`<i title="${EL[e]?.n}" style="background:${EL[e]?.c}"></i>`).join('')}</div>`;
+const bolinhas = d=>`<div class="els">${d.el.map(e=>`<span title="${esc(EL[e]?.n||e)}">${icEl(e)}</span>`).join('')}</div>`;
 
 /* ===== Motor de cruzamento =====
    Regras (Wiki Dragon City, Breeding/Chart e Breeding/Facts):
@@ -112,7 +114,7 @@ function resultado(){
 /* ===== Seletor (modal) com busca, filtros e paginação ===== */
 let alvoModal=null, fEl=new Set(), fRar=new Set(), soCria=false, limite=120;
 function chips(box,onChange){
-  box.innerHTML=Object.keys(EL).map(k=>`<button class="chip${fEl.has(k)?' on':''}" data-el="${k}"><i style="background:${EL[k].c}"></i>${EL[k].n}</button>`).join('')
+  box.innerHTML=Object.keys(EL).map(k=>`<button class="chip${fEl.has(k)?' on':''}" data-el="${k}">${icEl(k,'ic-el ic-chip')}${EL[k].n}</button>`).join('')
    +'<span class="sep"></span>'+Object.entries(RAR).map(([k,r])=>`<button class="chip${fRar.has(k)?' on':''}" data-rar="${k}"><i style="background:${r.c};border-radius:3px"></i>${r.n}</button>`).join('')
    +`<span class="sep"></span><button class="chip${soCria?' on':''}" data-cria="1">Só criáveis</button>`+((fEl.size||fRar.size||soCria)?'<button class="chip limpa" data-limpa="1">Limpar filtros</button>':'');
   box.onclick=e=>{const b=e.target.closest('.chip'); if(!b) return;
