@@ -28,7 +28,7 @@ const pct = p=>p<0.1?'<0,1':p.toFixed(1).replace('.',',');
 
 /* ===== Estado ===== */
 const CFG0 = ()=>({lv:40,emp:0,perk:0,qt:1});
-let S = {pais:[null,null], cfg:[CFG0(),CFG0()], aba:'cruzar', alvo:null, alvoLv:40, calculado:false};
+let S = {pais:[null,null], cfg:[CFG0(),CFG0()], aba:'inicio', alvo:null, alvoLv:40, calculado:false};
 
 /* ===== Imagens ===== */
 function silhueta(d){
@@ -391,13 +391,64 @@ $('#col-pode-mais').onclick=()=>{ podeLim+=30; mostraPode(); };
 $('#col-pode').addEventListener('click',e=>{ const b=e.target.closest('button[data-a]'); if(!b) return;
   S.pais=[POR.get(b.dataset.a),POR.get(b.dataset.b)]; S.calculado=true; mudaAba('cruzar'); atualiza(); $('#bloco-res').scrollIntoView({behavior:'smooth'}); });
 
+/* ===== Aba Início ===== */
+const ATALHOS=[
+  ['cruzar','Cruzar pais','Escolha dois dragões e veja a barra de possibilidades com cada filhote.'],
+  ['alvo','Como obter um dragão','Diga qual dragão você quer e veja os casais com mais chance.'],
+  ['rotas','Rotas por dragão','O caminho em etapas desde os elementais até o dragão escolhido.'],
+  ['populares','Populares','Os dragões mais buscados e os cruzamentos mais feitos.'],
+  ['colecao','Minha coleção','Marque o que você tem e descubra o que dá para cruzar agora.'],
+  ['lista','Todos os dragões','A enciclopédia com fotos, elementos e raridades.']];
+const icAba=a=>document.querySelector(`.aba[data-aba="${a}"] svg`)?.outerHTML||'';
+const nConf=()=>new Set([...(window.CONFIRMADOS||[]),...lerRegs()].map(c=>parKey(c.a,c.b))).size;
+function desenhaInicio(){
+  const pop=(POP.buscados||[]).map(([k])=>POR.get(k)).filter(Boolean);
+  $('#hero-arte').innerHTML=`<div class="hero-ovo">${document.querySelector('.marca svg').outerHTML.replace(/id="h/g,'id="i').replace(/url\(#h/g,'url(#i')}</div>`
+    +pop.slice(0,6).map((d,i)=>`<span class="hero-d hd${i}">${foto(d)}</span>`).join('');
+  $('#ini-num').innerHTML=[[D.length,'dragões na base'],[CRIAVEIS.length,'nascem de cruzamento'],[Object.keys(ROTAS).length,'rotas prontas'],[nConf(),'casais confirmados no jogo']]
+    .map(([n,t])=>`<div><b>${n.toLocaleString('pt-BR')}</b><span>${t}</span></div>`).join('');
+  const cont=[];
+  if(S.pais[0]&&S.pais[1]) cont.push(`<button class="ini-c" data-ir="cruzar"><span class="ini-c-fotos"><span class="mini">${foto(S.pais[0])}</span><span class="mini">${foto(S.pais[1])}</span></span><span><small>Continuar cruzamento</small><b>${esc(S.pais[0].nome)} + ${esc(S.pais[1].nome)}</b></span><span class="r-seta">›</span></button>`);
+  const rt=POR.get(S.rota); if(rt) cont.push(`<button class="ini-c" data-rota="${esc(rt.k)}"><span class="ini-c-fotos"><span class="mini">${foto(rt)}</span></span><span><small>Última rota vista</small><b>${esc(rt.nome)}</b></span><span class="r-seta">›</span></button>`);
+  if(TENHO.size) cont.push(`<button class="ini-c" data-ir="colecao"><span class="ini-c-ic">${icAba('colecao')}</span><span><small>Sua coleção</small><b>${TENHO.size} dragão${TENHO.size>1?'es':''} marcado${TENHO.size>1?'s':''}</b></span><span class="r-seta">›</span></button>`);
+  $('#ini-cont').innerHTML=cont.length?`<h2 class="ini-tit">Continuar de onde parou</h2><div class="ini-cont-l">${cont.join('')}</div>`:'';
+  $('#ini-cards').innerHTML=ATALHOS.map(([a,t,d])=>`<button class="ini-card" data-ir="${a}"><span class="ini-ic">${icAba(a)}</span><b>${t}</b><p>${d}</p><span class="ini-ir">Abrir →</span></button>`).join('');
+  $('#ini-alta').innerHTML=pop.slice(0,8).map((d,i)=>{ const r=ROTAS[d.k], a=r&&POR.get(r[1]), b=r&&POR.get(r[2]);
+    return `<button class="pop-card" data-rota="${esc(d.k)}"><span class="pop-pos">${i+1}</span><span class="mini">${foto(d)}</span><b>${esc(d.nome)}</b><span class="meta">${rar(d)}</span>${a&&b?`<small>${esc(a.nome)} + ${esc(b.nome)}</small>`:''}</button>`; }).join('');
+}
+/* Busca da tela inicial: leva para a rota (ou para "Como obter" quando não há rota) */
+let sugL=[];
+function abreDragao(k){ const d=POR.get(k); if(!d) return;
+  if(ROTAS[k]&&ROTAS[k][0]){ S.rota=rSel=k; mudaAba('rotas'); scrollTo({top:0}); }
+  else { S.alvo=k; mudaAba('alvo'); scrollTo({top:0}); } }
+function desenhaSug(){
+  const q=sem($('#busca-inicio').value.trim()), box=$('#sug-inicio');
+  if(q.length<2){ box.hidden=true; return; }
+  sugL=D.filter(d=>sem(d.nome).includes(q)||sem(d.en).includes(q))
+    .sort((a,b)=>(sem(a.nome).replace(/^dragao (d[aeo]s? )?/,'').startsWith(q)?0:1)-(sem(b.nome).replace(/^dragao (d[aeo]s? )?/,'').startsWith(q)?0:1)||(ROTAS[b.k]?1:0)-(ROTAS[a.k]?1:0)||a.nome.localeCompare(b.nome,'pt')).slice(0,7);
+  box.innerHTML=sugL.length?sugL.map((d,i)=>`<button class="sug-it${i?'':' on'}" data-k="${esc(d.k)}"><span class="mini">${foto(d)}</span><span><b>${esc(d.nome)}</b><small>${esc(d.en)}</small></span>${rar(d)}<small class="sug-dest">${ROTAS[d.k]&&ROTAS[d.k][0]?'Ver rota':d.cria?'Ver casais':'Como obter'}</small></button>`).join(''):'<p class="vazio-res">Nenhum dragão com esse nome.</p>';
+  box.hidden=false;
+}
+$('#busca-inicio').addEventListener('input',desenhaSug);
+$('#busca-inicio').addEventListener('keydown',e=>{
+  const its=[...document.querySelectorAll('#sug-inicio .sug-it')]; if(!its.length) return; let i=its.findIndex(x=>x.classList.contains('on'));
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); its[i]?.classList.remove('on'); i=(i+(e.key==='ArrowDown'?1:-1)+its.length)%its.length; its[i].classList.add('on'); }
+  if(e.key==='Enter'){ e.preventDefault(); abreDragao(its[Math.max(0,i)].dataset.k); }
+  if(e.key==='Escape') $('#sug-inicio').hidden=true; });
+$('#sug-inicio').addEventListener('click',e=>{ const b=e.target.closest('.sug-it'); if(b) abreDragao(b.dataset.k); });
+document.addEventListener('click',e=>{ if(!e.target.closest('.hero-busca')) $('#sug-inicio').hidden=true; });
+$('#aba-inicio').addEventListener('click',e=>{
+  const ir=e.target.closest('[data-ir]'), rt=e.target.closest('[data-rota]');
+  if(ir){ mudaAba(ir.dataset.ir); scrollTo({top:0}); } else if(rt) abreDragao(rt.dataset.rota); });
+
 /* ===== Abas (com #hash) ===== */
 function mudaAba(a){
-  if(!['cruzar','populares','alvo','rotas','colecao','lista'].includes(a)) a='cruzar';
+  if(!['inicio','cruzar','populares','alvo','rotas','colecao','lista'].includes(a)) a='inicio';
   S.aba=a; document.querySelectorAll('.aba').forEach(b=>b.classList.toggle('ativa',b.dataset.aba===a));
   document.querySelectorAll('.painel-aba').forEach(p=>p.hidden=p.id!=='aba-'+a);
   if(a==='lista'){ limite=120; soCria=false; chips($('#filtros-lista'),gradeLista); gradeLista(); }
   if(a==='alvo') desenhaAlvo();
+  if(a==='inicio') desenhaInicio();
   if(a==='populares') desenhaPopulares();
   if(a==='colecao'){ colLim=120; desenhaColecao(); }
   if(a==='rotas'){ rSel=S.rota||rSel; desenhaListaRotas(); desenhaRota(); }
@@ -416,7 +467,7 @@ function inicia(data){
   let s=data&&data.cfg?data:null;
   if(!s){ try{ s=JSON.parse(localStorage.getItem('criadouro2')||'null'); }catch(e){} }
   if(s){ S={...S,...s,pais:(s.pais||[null,null]).map(k=>POR.get(k)||null)}; $('#alvo-nivel').value=S.alvoLv; }
-  atualiza(); mudaAba(location.hash.slice(1)||S.aba);
+  atualiza(); mudaAba(location.hash.slice(1)||'inicio');
 }
 window.claude?.hot?.snapshot?.(snap);
 window.claude?.hot?.ready ? window.claude.hot.ready(inicia) : inicia(window.claude?.hot?.data);
