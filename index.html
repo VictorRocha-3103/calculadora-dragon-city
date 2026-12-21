@@ -16,12 +16,13 @@
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c6 6 14 8 18 6-2 8-6 12-10 14 4 2 6 6 6 12-6-4-10-4-14-2-4-2-8-2-14 2 0-6 2-10 6-12-4-2-8-6-10-14 4 2 12 0 18-6z" fill="currentColor"/></svg>
       <div><b>Dragon Breeding</b><span>Calculadora de cruzamentos</span></div>
     </div>
-    <nav class="abas" role="tablist">
-      <button class="aba ativa" data-aba="cruzar" role="tab">Cruzar pais</button>
-      <button class="aba" data-aba="populares" role="tab">Populares</button>
-      <button class="aba" data-aba="alvo" role="tab">Como obter um dragão</button>
-      <button class="aba" data-aba="rotas" role="tab">Rotas por dragão</button>
-      <button class="aba" data-aba="lista" role="tab">Todos os dragões</button>
+    <nav class="abas" role="tablist" aria-label="Seções">
+      <button class="aba ativa" data-aba="cruzar" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><span class="t-l">Cruzar pais</span><span class="t-c">Cruzar</span></button>
+      <button class="aba" data-aba="populares" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="t-l">Populares</span><span class="t-c">Populares</span></button>
+      <button class="aba" data-aba="alvo" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span class="t-l">Como obter um dragão</span><span class="t-c">Como obter</span></button>
+      <button class="aba" data-aba="rotas" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg><span class="t-l">Rotas por dragão</span><span class="t-c">Rotas</span></button>
+      <button class="aba" data-aba="colecao" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M14 17l2 2 4-4"/></svg><span class="t-l">Minha coleção</span><span class="t-c">Coleção</span></button>
+      <button class="aba" data-aba="lista" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><span class="t-l">Todos os dragões</span><span class="t-c">Todos</span></button>
     </nav>
   </div>
 </header>
@@ -131,6 +132,37 @@
         <small class="r-cont" id="r-cont"></small>
       </aside>
       <div class="r-painel" id="r-painel"></div>
+    </div>
+  </section>
+
+  <!-- ABA: COLEÇÃO -->
+  <section id="aba-colecao" class="painel-aba" hidden>
+    <div class="bloco">
+      <div class="bloco-cab">
+        <span class="num">01</span>
+        <div><small>Só neste navegador</small><h1>Minha coleção</h1></div>
+        <div class="col-total" id="col-total"></div>
+      </div>
+      <div class="col-rar" id="col-rar"></div>
+    </div>
+    <div class="bloco">
+      <div class="bloco-cab">
+        <span class="num">02</span>
+        <div><small>Com os dragões que você tem</small><h1>Pode cruzar agora</h1></div>
+      </div>
+      <p class="pop-fonte">Dragões que você ainda não tem e que nascem de um casal da sua coleção, com os pais no nível 40 e sem vantagens. Mostra o casal com mais chance para cada um.</p>
+      <div class="pop-lista" id="col-pode"></div>
+      <button class="bt-mais" id="col-pode-mais" hidden>+ Mostrar mais</button>
+    </div>
+    <div class="bloco">
+      <div class="bloco-cab">
+        <span class="num">03</span>
+        <div><small>Toque para marcar ou desmarcar</small><h1>Marcar os dragões que você tem</h1></div>
+      </div>
+      <div class="linha-busca"><input class="busca" id="busca-col" placeholder="Buscar por nome em português ou inglês…" autocomplete="off"><span class="cont" id="cont-col"></span></div>
+      <div class="col-acoes"><button class="bt-sec" id="col-basicos">+ Marcar os elementais básicos</button><button class="bt-sec" id="col-so">Mostrar só os que tenho</button><button class="bt-sec" id="col-limpa">Desmarcar todos</button></div>
+      <div class="filtros" id="filtros-col"></div>
+      <div class="grade-drag" id="grade-col"></div>
     </div>
   </section>
 

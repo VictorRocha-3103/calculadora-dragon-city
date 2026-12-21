@@ -126,7 +126,12 @@ function filtrados(q){
   return D.filter(d=>(!q||sem(d.nome).includes(q)||sem(d.en).includes(q))&&[...fEl].every(e=>d.el.includes(e))&&(!fRar.size||fRar.has(d.rar))&&(!soCria||d.cria))
     .sort((a,b)=>RAR[a.rar].o-RAR[b.rar].o||a.nome.localeCompare(b.nome,'pt'));
 }
-const cardD=(d,btn)=>`<${btn?'button':'div'} class="card-d"${btn?` data-k="${esc(d.k)}"`:''}><div class="mini">${foto(d)}</div><b>${esc(d.nome)}</b>${bolinhas(d)}${rar(d)}${d.cria?'':'<small class="nc">não criável</small>'}</${btn?'button':'div'}>`;
+/* Coleção: dragões que o jogador marcou como seus (só neste navegador) */
+const CHAVE_COL='criadouro-colecao';
+let TENHO=new Set(); try{ TENHO=new Set(JSON.parse(localStorage.getItem(CHAVE_COL)||'[]')); }catch(e){}
+const gravaCol=()=>{ try{ localStorage.setItem(CHAVE_COL,JSON.stringify([...TENHO])); }catch(e){} };
+const seloTenho=d=>TENHO.has(d.k)?'<span class="tenho-selo" title="Você tem">✔</span>':'';
+const cardD=(d,btn)=>`<${btn?'button':'div'} class="card-d${TENHO.has(d.k)?' tenho':''}"${btn?` data-k="${esc(d.k)}"`:''}>${seloTenho(d)}<div class="mini">${foto(d)}</div><b>${esc(d.nome)}</b>${bolinhas(d)}${rar(d)}${d.cria?'':'<small class="nc">não criável</small>'}</${btn?'button':'div'}>`;
 function grade(box,lista,btn){
   box.innerHTML=(lista.length?lista.slice(0,limite).map(d=>cardD(d,btn)).join(''):'<p class="vazio-res">Nenhum dragão encontrado.</p>')
     +(lista.length>limite?`<button class="bt-sec mais" data-mais="1">Mostrar mais (${lista.length-limite} restantes)</button>`:'');
@@ -189,17 +194,27 @@ $('#reg-salva').onclick=()=>{
   l.push({a:a.k,b:b.k,filhos:reg.filhos,bloq:[...reg.bloq],cfg:`pai 1: nível ${c[0].lv}, fortalecer ${c[0].emp}, ${PERKS[c[0].perk].n}; pai 2: nível ${c[1].lv}, fortalecer ${c[1].emp}, ${PERKS[c[1].perk].n}`,poderRef:poderTotal(),fonte:`Registrado neste navegador em ${new Date().toLocaleDateString('pt-BR')}`});
   gravaRegs(l); $('#reg').hidden=true; S.calculado=true; atualiza(); desenhaMeus();
 };
+const REPO='https://github.com/VictorRocha-3103/calculadora-dragon-city';
+const regTexto=l=>JSON.stringify(l.map(c=>({...c,nomes:[POR.get(c.a)?.en,POR.get(c.b)?.en,'=>',...c.filhos.map(k=>POR.get(k)?.en)]})));
+function linkEnvio(l){
+  const nome=k=>POR.get(k)?.nome||k;
+  const titulo=l.length===1?`Registro: ${nome(l[0].a)} + ${nome(l[0].b)}`:`Registros de cruzamento (${l.length} casais)`;
+  const linhas=l.map(c=>`### ${nome(c.a)} + ${nome(c.b)}\n- Pais: ${c.cfg}\n- Filhotes: ${c.filhos.map(k=>nome(k)+((c.bloq||[]).includes(k)?' (indisponível)':'')).join(', ')}`).join('\n\n');
+  let corpo=`Registros feitos na tela “Possíveis resultados” do jogo.\n\n${linhas}\n\n<details><summary>Dados para o site</summary>\n\n\`\`\`json\n${regTexto(l)}\n\`\`\`\n</details>\n\nSe puder, anexe aqui o print da tela do jogo.`;
+  if(corpo.length>6000) corpo=corpo.slice(0,6000)+'\n…(texto cortado: use “Copiar registros” e cole o resto aqui)';
+  return `${REPO}/issues/new?title=${encodeURIComponent(titulo)}&body=${encodeURIComponent(corpo)}`;
+}
 function desenhaMeus(){
   const l=lerRegs(), box=$('#meus');
-  box.innerHTML=`<h3>Meus registros (${l.length})</h3><p class="nota">Casais que você registrou a partir da tela “Possíveis resultados” do jogo. Ficam salvos só neste navegador. Toque em “Copiar registros” e me envie o texto para eles entrarem no site para todos.</p>`
+  box.innerHTML=`<h3>Meus registros (${l.length})</h3><p class="nota">Casais que você registrou a partir da tela “Possíveis resultados” do jogo. Ficam salvos só neste navegador. Toque em “Enviar para o site” para eles entrarem no site para todos: abre um pedido já preenchido no GitHub do projeto (precisa de uma conta gratuita). Sem conta, use “Copiar registros” e mande o texto para o dono do site.</p>`
    +l.map((c,i)=>{const a=POR.get(c.a),b=POR.get(c.b); return `<div class="meu"><span>${esc(a?.nome||c.a)} + ${esc(b?.nome||c.b)} → ${c.filhos.length} filhotes${c.bloq.length?` (${c.bloq.length} indisponíveis)`:''}</span><button data-del="${i}">Apagar</button></div>`;}).join('')
-   +`<div class="meus-acoes"><button class="bt-sec" id="copia-regs"${l.length?'':' disabled'}>Copiar registros</button><span id="copia-msg" class="nota"></span></div>`;
+   +`<div class="meus-acoes">${l.length?`<a class="bt-calc bt-envia" href="${linkEnvio(l)}" target="_blank" rel="noopener">↗ Enviar para o site</a>`:''}<button class="bt-sec" id="copia-regs"${l.length?'':' disabled'}>Copiar registros</button><span id="copia-msg" class="nota"></span></div>`;
 }
 $('#meus').addEventListener('click',async e=>{
   const del=e.target.closest('[data-del]');
   if(del){ const l=lerRegs(); l.splice(+del.dataset.del,1); gravaRegs(l); desenhaMeus(); if(S.calculado) atualiza(); return; }
   if(e.target.id==='copia-regs'){
-    const txt=JSON.stringify(lerRegs().map(c=>({...c,nomes:[POR.get(c.a)?.en,POR.get(c.b)?.en,'=>',...c.filhos.map(k=>POR.get(k)?.en)]})));
+    const txt=regTexto(lerRegs());
     try{ await navigator.clipboard.writeText(txt); $('#copia-msg').textContent='Copiado.'; }
     catch(err){ $('#copia-msg').textContent='Não deu para copiar automaticamente: selecione o texto abaixo.'; $('#meus').insertAdjacentHTML('beforeend',`<textarea class="busca" rows="4" readonly>${esc(txt)}</textarea>`); }
   }
@@ -262,7 +277,7 @@ function desenhaListaRotas(){
   $('#r-itens').innerHTML=l.slice(0,rLim).map(d=>{ const r=rotaInfo(d);
     const sub=r?(r.prof===0?'Elemental inicial':`${r.prof} etapa${r.prof>1?"s":""} · ${RAR[d.rar].n}`):(d.onde?(d.onde==='santuario'?'Só no Santuário':'Só no Mundo Antigo'):d.cria?'Precisa de pai especial':'Não nasce de cruzamento');
     const pc=r&&r.prof?`<span class="r-pct">${pct(r.p)}%</span>`:'';
-    return `<button class="r-item${rSel===d.k?' on':''}" data-k="${esc(d.k)}"><span class="mini">${foto(d)}</span><span class="r-txt"><b>${esc(d.nome)}</b><small>${sub}</small></span>${pc}<span class="r-seta">›</span></button>`; }).join('')||'<p class="vazio-res">Nada encontrado.</p>';
+    return `<button class="r-item${rSel===d.k?' on':''}" data-k="${esc(d.k)}"><span class="mini">${foto(d)}</span><span class="r-txt"><b>${esc(d.nome)}${TENHO.has(d.k)?' <span class="tem">✔</span>':''}</b><small>${sub}</small></span>${pc}<span class="r-seta">›</span></button>`; }).join('')||'<p class="vazio-res">Nada encontrado.</p>';
   $('#r-mais').hidden=l.length<=rLim;
   $('#r-cont').textContent=`${Math.min(rLim,l.length)} / ${l.length} dragões mostrados`;
 }
@@ -286,9 +301,9 @@ function desenhaRota(){
   const final=rec.get(t.k), A=POR.get(final.a), B=POR.get(final.b);
   const linha=(k,x,ultima)=>{ const a=POR.get(x.a), b=POR.get(x.b), c=POR.get(k), req=RAR[c.rar].req;
     return `<div class="r-rec${ultima?' sel':''}">${ultima?'<span class="r-sel">✓ ESCOLHIDA</span>':''}
-      <div class="r-d"><span class="mini">${foto(a)}</span><b>${esc(a.nome)}</b><small>${paiTxt(a.k)}</small></div><span class="r-op">+</span>
-      <div class="r-d"><span class="mini">${foto(b)}</span><b>${esc(b.nome)}</b><small>${paiTxt(b.k)}</small></div><span class="r-op">→</span>
-      <div class="r-d"><span class="mini">${foto(c)}</span><b>${esc(c.nome)}</b><small class="ouro">Resultado da etapa</small></div>
+      <div class="r-d"><span class="mini">${foto(a)}</span><b>${esc(a.nome)}</b><small${TENHO.has(a.k)?' class="tem"':''}>${TENHO.has(a.k)?'✔ Você tem':paiTxt(a.k)}</small></div><span class="r-op">+</span>
+      <div class="r-d"><span class="mini">${foto(b)}</span><b>${esc(b.nome)}</b><small${TENHO.has(b.k)?' class="tem"':''}>${TENHO.has(b.k)?'✔ Você tem':paiTxt(b.k)}</small></div><span class="r-op">→</span>
+      <div class="r-d"><span class="mini">${foto(c)}</span><b>${esc(c.nome)}</b><small class="${TENHO.has(c.k)?'tem':'ouro'}">${TENHO.has(c.k)?'✔ Você já tem':'Resultado da etapa'}</small></div>
       <div class="r-p"><b>${c.alma?'Casal exclusivo':pct(x.p)+'%'}</b><small>Nível mínimo ${c.nivel||4}${req&&!c.alma?` · poder ${req}+`:''}</small></div></div>`; };
   box.innerHTML=cab(chips)+[...etapas.keys()].sort((x,y)=>x-y).map((e,i)=>`<div class="r-etapa"><div class="r-et-cab"><span class="num">${i+1}</span><div><b>Etapa ${i+1}</b><small>${i?'Usa pelo menos um dragão gerado em etapa anterior.':'Cruze a partir dos pais iniciais.'}</small></div><span class="r-qt">${etapas.get(e).length} RECEITA${etapas.get(e).length>1?'S':''}</span></div>${etapas.get(e).map(([k,x])=>linha(k,x,k===t.k)).join('')}</div>`).join('')
    +`<div class="r-final"><div><small>RECEITA ESCOLHIDA</small><h3>${esc(A.nome)} + ${esc(B.nome)}</h3><p class="nota">${t.alma?'Almas Gêmeas: só este casal gera o dragão.':`<b class="ouro">${pct(final.p)}%</b> de chance estimada com os dois pais no nível 40, sem vantagens.`}</p></div><button class="bt-calc r-usar" data-a="${esc(A.k)}" data-b="${esc(B.k)}">→ Usar este casal na calculadora</button></div>`;
@@ -319,14 +334,70 @@ $('#pop-buscados').addEventListener('click',e=>{ const b=e.target.closest('.pop-
 $('#pop-feitos').addEventListener('click',e=>{ const b=e.target.closest('button[data-a]'); if(!b) return;
   S.pais=[POR.get(b.dataset.a),POR.get(b.dataset.b)]; S.calculado=true; mudaAba('cruzar'); atualiza(); $('#bloco-res').scrollIntoView({behavior:'smooth'}); });
 
+/* ===== Aba Minha coleção ===== */
+let colLim=120, colSo=false, podeLim=30, podeCache={sig:'',lista:[]}, podeJob=0;
+function desenhaResumoCol(){
+  const tem=D.filter(d=>TENHO.has(d.k)).length;
+  $('#col-total').innerHTML=`<b>${tem}</b><span>de ${D.length} dragões</span>`;
+  $('#col-rar').innerHTML=Object.entries(RAR).map(([k,r])=>{ const todos=D.filter(d=>d.rar===k), n=todos.filter(d=>TENHO.has(d.k)).length; if(!todos.length) return '';
+    return `<div class="col-barra"><div class="col-b-cab"><span><i style="background:${r.c}"></i>${r.n}</span><b>${n} / ${todos.length}</b></div><div class="col-b"><span style="width:${(n/todos.length*100).toFixed(1)}%;background:${r.c}"></span></div><small>${n===todos.length?'Completo!':`Faltam ${todos.length-n}`}</small></div>`; }).join('');
+}
+function gradeCol(){
+  const l=filtrados($('#busca-col').value).filter(d=>!colSo||TENHO.has(d.k));
+  $('#cont-col').textContent=`${l.length} dragões`;
+  $('#grade-col').innerHTML=(l.length?l.slice(0,colLim).map(d=>`<button class="card-d col-card${TENHO.has(d.k)?' tenho':''}" data-k="${esc(d.k)}" aria-pressed="${TENHO.has(d.k)}">${seloTenho(d)}<div class="mini">${foto(d)}</div><b>${esc(d.nome)}</b>${bolinhas(d)}${rar(d)}</button>`).join(''):'<p class="vazio-res">Nenhum dragão encontrado.</p>')
+    +(l.length>colLim?`<button class="bt-sec mais" data-mais="1">Mostrar mais (${l.length-colLim} restantes)</button>`:'');
+}
+/* Testa todos os casais da coleção (em pedaços, para não travar a tela) e guarda o melhor casal de cada dragão novo */
+function desenhaPode(){
+  const meus=D.filter(d=>TENHO.has(d.k)), sig=[...TENHO].sort().join(','), box=$('#col-pode');
+  if(!meus.length){ podeJob++; box.innerHTML='<p class="vazio-res">Marque abaixo os dragões que você tem para ver o que dá para cruzar.</p>'; $('#col-pode-mais').hidden=true; return; }
+  if(podeCache.sig===sig){ mostraPode(); return; }
+  const job=++podeJob, melhor=new Map(), cfg=CFG0(); let i=0;
+  box.innerHTML='<p class="vazio-res">Calculando os cruzamentos da sua coleção…</p>'; $('#col-pode-mais').hidden=true;
+  const passo=()=>{ if(job!==podeJob) return; const fim=performance.now()+30;
+    for(;i<meus.length&&performance.now()<fim;i++) for(let j=i;j<meus.length;j++){
+      const a=meus[i], b=meus[j], pw=Math.min(100,poderPai(a,cfg)+poderPai(b,cfg));
+      for(const x of cruzar(a,b,40,pw).lista){ if(TENHO.has(x.d.k)) continue; const m=melhor.get(x.d.k); if(!m||x.p>m.p) melhor.set(x.d.k,{d:x.d,a,b,p:x.p,jogo:x.jogo}); } }
+    if(i<meus.length){ box.innerHTML=`<p class="vazio-res">Calculando… ${Math.round(i/meus.length*100)}%</p>`; setTimeout(passo,0); return; }
+    podeCache={sig,lista:[...melhor.values()].sort((x,y)=>RAR[y.d.rar].o-RAR[x.d.rar].o||y.p-x.p)}; podeLim=30; mostraPode(); };
+  passo();
+}
+function mostraPode(){
+  const l=podeCache.lista, box=$('#col-pode');
+  box.innerHTML=l.length?`<p class="nota">${l.length} dragões novos ao seu alcance. Os mais raros aparecem primeiro.</p>`+l.slice(0,podeLim).map(x=>`<div class="pop-par col-par">
+      <span class="r-d"><span class="mini">${foto(x.a)}</span><b>${esc(x.a.nome)}</b></span><span class="r-op">+</span>
+      <span class="r-d"><span class="mini">${foto(x.b)}</span><b>${esc(x.b.nome)}</b></span><span class="r-op">→</span>
+      <span class="r-d"><span class="mini">${foto(x.d)}</span><b>${esc(x.d.nome)}</b><small class="ouro">${RAR[x.d.rar].n}${x.jogo?' · ✔ Jogo':''}</small></span>
+      <span class="pop-acao"><small>${pct(x.p)}% de chance</small><button class="bt-sec" data-a="${esc(x.a.k)}" data-b="${esc(x.b.k)}">Usar casal</button></span></div>`).join('')
+    :'<p class="vazio-res">Nenhum dragão novo sai dos casais da sua coleção. Marque mais dragões ou veja as rotas.</p>';
+  $('#col-pode-mais').hidden=l.length<=podeLim;
+}
+function desenhaColecao(){ chips($('#filtros-col'),()=>{colLim=120;gradeCol();}); desenhaResumoCol(); gradeCol(); desenhaPode(); }
+function mudouCol(){ gravaCol(); desenhaResumoCol(); gradeCol(); clearTimeout(mudouCol.t); mudouCol.t=setTimeout(desenhaPode,600); }
+$('#busca-col').addEventListener('input',()=>{colLim=120;gradeCol();});
+$('#grade-col').addEventListener('click',e=>{
+  if(e.target.closest('[data-mais]')){ colLim+=240; gradeCol(); return; }
+  const b=e.target.closest('.col-card'); if(!b) return; const k=b.dataset.k; TENHO.has(k)?TENHO.delete(k):TENHO.add(k); mudouCol(); });
+$('#col-basicos').onclick=()=>{ Object.values(M.ELEMENTAL).forEach(d=>TENHO.add(d.k)); mudouCol(); };
+$('#col-so').onclick=e=>{ colSo=!colSo; e.target.classList.toggle('on',colSo); e.target.textContent=colSo?'Mostrar todos':'Mostrar só os que tenho'; colLim=120; gradeCol(); };
+/* Confirmação em dois toques (janelas de confirmação podem ser bloqueadas quando o site está incorporado) */
+$('#col-limpa').onclick=e=>{ const b=e.target; if(!TENHO.size) return;
+  if(!b.dataset.ok){ b.dataset.ok=1; b.textContent='Toque de novo para desmarcar tudo'; setTimeout(()=>{ delete b.dataset.ok; b.textContent='Desmarcar todos'; },4000); return; }
+  delete b.dataset.ok; b.textContent='Desmarcar todos'; TENHO.clear(); mudouCol(); };
+$('#col-pode-mais').onclick=()=>{ podeLim+=30; mostraPode(); };
+$('#col-pode').addEventListener('click',e=>{ const b=e.target.closest('button[data-a]'); if(!b) return;
+  S.pais=[POR.get(b.dataset.a),POR.get(b.dataset.b)]; S.calculado=true; mudaAba('cruzar'); atualiza(); $('#bloco-res').scrollIntoView({behavior:'smooth'}); });
+
 /* ===== Abas (com #hash) ===== */
 function mudaAba(a){
-  if(!['cruzar','populares','alvo','rotas','lista'].includes(a)) a='cruzar';
+  if(!['cruzar','populares','alvo','rotas','colecao','lista'].includes(a)) a='cruzar';
   S.aba=a; document.querySelectorAll('.aba').forEach(b=>b.classList.toggle('ativa',b.dataset.aba===a));
   document.querySelectorAll('.painel-aba').forEach(p=>p.hidden=p.id!=='aba-'+a);
   if(a==='lista'){ limite=120; soCria=false; chips($('#filtros-lista'),gradeLista); gradeLista(); }
   if(a==='alvo') desenhaAlvo();
   if(a==='populares') desenhaPopulares();
+  if(a==='colecao'){ colLim=120; desenhaColecao(); }
   if(a==='rotas'){ rSel=S.rota||rSel; desenhaListaRotas(); desenhaRota(); }
   if(location.hash!=='#'+a) history.replaceState(null,'','#'+a);
   salva();
