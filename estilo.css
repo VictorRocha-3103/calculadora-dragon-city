@@ -455,3 +455,44 @@ body.modal-aberto{overflow:hidden}
   #grade-modal{flex:1;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
   #grade-modal .card-d .mini{width:68px;height:68px}
 }
+/* ===== Habilidades ===== */
+.esp{color:var(--ouro);font-size:12px;font-weight:700;white-space:nowrap}
+.hab-faixa{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.hab-faixa .pop-card{flex:0 0 160px;scroll-snap-align:start}
+.hab-faixa .pop-card small{color:var(--ouro)}
+.hab-ordem{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:8px 0}
+.hab-ordem select{flex:1;min-height:38px;background:#08121f;color:var(--ink);border:1px solid var(--linha);border-radius:10px;padding:0 10px;font:inherit}
+.hab-skill{display:flex;gap:12px;align-items:flex-start;margin:14px 0;padding:14px 16px;border-radius:14px;border:1px solid #f4c14d66;background:linear-gradient(90deg,#f4c14d1a,transparent)}
+.hab-skill-ic{font-size:26px;line-height:1;animation:pula 2.4s ease-in-out infinite}
+.hab-skill b{color:var(--ouro)}.hab-skill p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.hab-melhor{margin:14px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(90deg,#12303a,#0e1a2b);border:1px solid var(--teal2)}
+.hab-melhor small{color:var(--teal);font-weight:700;font-size:12px;letter-spacing:.4px}
+.hab-melhor>div{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.hab-melhor>div b{font-size:20px}.hab-melhor .ic-el{width:30px;height:30px}
+.hab-melhor .hab-pw{margin-left:auto}
+.hab-at{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--linha);margin-top:8px}
+.hab-at.esp-at{border-color:#f4c14d55;background:linear-gradient(90deg,#f4c14d12,var(--card) 50%)}
+.hab-el-ic .ic-el{width:30px;height:30px}
+.hab-at-t b{font-size:15px}.hab-at-t small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.hab-barra{display:block;height:6px;border-radius:6px;background:#0a1322;margin-top:6px;overflow:hidden}
+.hab-barra i{display:block;height:100%;border-radius:6px;animation:cresce .9s cubic-bezier(.2,.8,.2,1) both}
+.hab-pw{text-align:right}.hab-pw b{display:block;font-size:18px;color:var(--teal)}.hab-pw small{font-size:11px;color:var(--mute)}
+.hab-ef{margin-top:18px}.hab-ef h3{font-size:16px;margin:0 0 10px}
+.hab-ef-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.hab-ef-l{padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--linha);border-left:3px solid var(--linha)}
+.hab-ef-l.bom{border-left-color:var(--teal)}.hab-ef-l.mau{border-left-color:var(--rosa)}
+.hab-ef-l small{display:block;color:var(--mute);font-size:12px;font-weight:600;margin-bottom:6px}
+.hab-ef-l>span{display:flex;flex-wrap:wrap;gap:4px}
+.hab-top{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.hab-top-it{display:grid;grid-template-columns:30px 52px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--linha);border-radius:12px;padding:8px 12px;text-align:left;transition:transform .2s,box-shadow .2s,border-color .2s}
+.hab-top-it:hover{transform:translateY(-3px);border-color:var(--teal);box-shadow:0 10px 24px #0008}
+.hab-top-it .mini{width:52px;height:46px}.hab-top-it .mini svg,.hab-top-it .mini img{width:100%;height:100%}
+.hab-top-t b{display:block;font-size:14px}.hab-top-t small{color:var(--mute);font-size:12px}
+.hab-el{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
+@media(max-width:600px){.hab-top{grid-template-columns:minmax(0,1fr)}.hab-top-it{grid-template-columns:26px 44px minmax(0,1fr) auto}.hab-top-it .hab-el{display:none}}
+/* Barra inferior com 8 abas: desliza para o lado no celular */
+@media(max-width:700px){
+  .abas{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;justify-content:flex-start}
+  .abas::-webkit-scrollbar{display:none}
+  .aba{flex:0 0 auto;min-width:64px;scroll-snap-align:center;font-size:10.5px}
+}

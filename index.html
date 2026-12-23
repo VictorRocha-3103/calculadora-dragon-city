@@ -35,6 +35,7 @@
       <button class="aba" data-aba="populares" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="t-l">Populares</span><span class="t-c">Populares</span></button>
       <button class="aba" data-aba="alvo" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span class="t-l">Como obter um dragão</span><span class="t-c">Como obter</span></button>
       <button class="aba" data-aba="rotas" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg><span class="t-l">Rotas por dragão</span><span class="t-c">Rotas</span></button>
+      <button class="aba" data-aba="habilidades" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 13.5h6L10 22l8-11.5h-6z"/></svg><span class="t-l">Habilidades</span><span class="t-c">Habilidades</span></button>
       <button class="aba" data-aba="colecao" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M14 17l2 2 4-4"/></svg><span class="t-l">Minha coleção</span><span class="t-c">Coleção</span></button>
       <button class="aba" data-aba="lista" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><span class="t-l">Todos os dragões</span><span class="t-c">Todos</span></button>
     </nav>
@@ -175,6 +176,39 @@
         <small class="r-cont" id="r-cont"></small>
       </aside>
       <div class="r-painel" id="r-painel"></div>
+    </div>
+  </section>
+
+  <!-- ABA: HABILIDADES -->
+  <section id="aba-habilidades" class="painel-aba" hidden>
+    <div class="bloco">
+      <div class="bloco-cab">
+        <span class="num">01</span>
+        <div><small>Ataques e habilidades especiais</small><h1>Habilidades dos dragões</h1></div>
+      </div>
+      <p class="pop-fonte">Cada dragão tem 4 ataques que libera subindo de nível e outros 4 que aprende no Centro de Treino. Os marcados com ★ são ataques especiais. Alguns dragões também têm habilidades especiais, que vêm com uma skin de habilidade e mudam a aparência e, em alguns casos, os ataques.</p>
+      <div class="ini-num" id="hab-num"></div>
+      <h2 class="ini-tit">✨ Dragões com habilidade especial</h2>
+      <div class="hab-faixa" id="hab-skins"></div>
+    </div>
+    <div class="bloco rotas">
+      <aside class="r-lista">
+        <b class="r-tit">Escolha o dragão</b>
+        <input class="busca" id="busca-hab" placeholder="Buscar dragão ou ataque…" autocomplete="off">
+        <div class="filtros mini-f" id="filtros-hab"></div>
+        <label class="hab-ordem">Ordenar por <select id="ordem-hab"><option value="forca">Ataque mais forte</option><option value="esp">Mais ataques especiais</option><option value="nome">Nome</option></select></label>
+        <div class="r-itens" id="hab-itens"></div>
+        <button class="bt-mais" id="hab-mais">+ Carregar mais dragões</button>
+        <small class="r-cont" id="hab-cont"></small>
+      </aside>
+      <div class="r-painel" id="hab-painel"></div>
+    </div>
+    <div class="bloco">
+      <div class="bloco-cab">
+        <span class="num">02</span>
+        <div><small>Ranking</small><h1>Ataques mais fortes do jogo</h1></div>
+      </div>
+      <div class="hab-top" id="hab-top"></div>
     </div>
   </section>
 
