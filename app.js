@@ -473,78 +473,115 @@ const icAt=e=>e==='fisico'?`<img class="ic-el" src="el/fisico.webp" alt="" loadi
 const fmtHoras=h=>h==null?'':h>=24&&h%24===0?`${h/24} dia${h>24?'s':''}`:h<1?`${Math.round(h*60)} min`:`${String(h).replace('.',',')} h`;
 const fmtN=n=>n==null?'—':n.toLocaleString('pt-BR');
 const EF_ROT=[['crit','Dano crítico (2x) em','bom'],['fraco','Dano fraco (½) em','mau'],['nulo','Não causa dano em','mau'],['sofre','Recebe dano crítico de','mau'],['resiste','Resiste a','bom'],['imune','Imune a','bom']];
-let HB=null, hSel=null, hLim=30, hFil=new Set(), hOrd='forca';
+let HB=null, HEF=[], hSel=null, hLim=30, hFil=new Set(), hRar=new Set(), hOrd='forca', MAXP=3000;
 const todosAt=h=>[...h.a,...(h.ax||[]).flatMap(x=>x.a)];
+const efeito=a=>a[6]!=null?HEF[a[6]]:null;
+const ehHab=a=>a[3]===2||a[6]!=null;              // habilidade especial: ataque com efeito em batalha
 const forca=k=>{ const h=HB[k]; return h?Math.max(0,...todosAt(h).map(a=>a[2]||0)):0; };
 const nEsp=k=>{ const h=HB[k]; return h?h.a.filter(a=>a[3]).length:0; };
-let MAXP=3000;
+const nHab=k=>{ const h=HB[k]; return h?todosAt(h).filter(ehHab).length:0; };
+const ehTreino=a=>a[4]==null&&a[5]!=null;
+const selo=a=>ehHab(a)?' <span class="esp hab-s" title="Habilidade especial: tem efeito em batalha">✦ Habilidade</span>':a[3]?' <span class="esp" title="Ataque especial">★ Especial</span>':'';
+const cdTxt=c=>c?` · recarga de ${c} turno${c==='1'?'':'s'}`:'';
+function obtencao(d){
+  if(d.cria) return {ok:1,txt:'Obtido por cruzamento',det:ROTAS[d.k]&&ROTAS[d.k][0]?'Tem rota de cruzamento a partir dos elementais.':'Nasce de cruzamento, mas precisa de um pai especial.'};
+  return {ok:0,txt:'Não é obtido por cruzamento',det:d.onde==='santuario'?'Vem do Santuário.':d.onde?'Vem do Mundo Antigo.':'Vem de eventos, loja, baú ou recompensas.'};
+}
 function carregaHab(pronto){
-  if(window.HABILIDADES){ HB=window.HABILIDADES; return pronto(); }
+  const fim=()=>{ HB=window.HABILIDADES||{}; HEF=window.HAB_EFEITOS||[]; MAXP=Math.max(...Object.keys(HB).map(forca)); pronto(); };
+  if(window.HABILIDADES) return fim();
   $('#hab-itens').innerHTML='<p class="vazio-res">Carregando habilidades…</p>';
   const sc=document.createElement('script'); sc.src='habilidades.js';
-  sc.onload=()=>{ HB=window.HABILIDADES||{}; MAXP=Math.max(...Object.keys(HB).map(forca)); pronto(); };
+  sc.onload=fim;
   sc.onerror=()=>{ $('#hab-itens').innerHTML='<p class="vazio-res">Não deu para carregar as habilidades. Recarregue a página.</p>'; };
   document.head.appendChild(sc);
 }
 function desenhaHabTopo(){
-  const ks=Object.keys(HB), skins=ks.filter(k=>HB[k].sk&&POR.get(k));
-  $('#hab-num').innerHTML=[[ks.length,'dragões com ataques'],[ks.filter(k=>nEsp(k)).length,'têm ataque especial'],[skins.length,'têm habilidade especial'],[MAXP,'é o ataque mais forte']]
+  const ks=Object.keys(HB).filter(k=>POR.get(k)), skins=ks.filter(k=>HB[k].sk);
+  $('#hab-num').innerHTML=[[ks.length,'dragões com ataques'],[ks.filter(k=>nHab(k)).length,'têm habilidade especial'],[ks.filter(k=>nEsp(k)).length,'têm ataque especial'],[MAXP,'é o ataque mais forte']]
     .map(([n,t])=>`<div><b data-ate="${n}">0</b><span>${t}</span></div>`).join('');
   document.querySelectorAll('#hab-num b').forEach(b=>conta(b,+b.dataset.ate));
+  // catálogo de habilidades com efeito: agrupa pelo efeito e conta quantos dragões usam
+  const g=new Map();   // agrupa as habilidades pelo efeito (ex.: Rock Throw e Meteor Fall fazem o mesmo)
+  for(const k of ks) for(const a of todosAt(HB[k])) if(a[6]!=null){ const ch=HEF[a[6]][0];
+    const x=g.get(ch)||{desc:ch,cd:new Set(),nomes:new Map(),ds:new Set(),els:new Set()};
+    x.nomes.set(a[0],(x.nomes.get(a[0])||0)+1); x.ds.add(k); x.els.add(a[1]); if(HEF[a[6]][1]) x.cd.add(HEF[a[6]][1]); g.set(ch,x); }
+  const lista=[...g.values()].sort((a,b)=>b.ds.size-a.ds.size);
+  $('#hab-efeitos').innerHTML=lista.map(x=>{ const nomes=[...x.nomes].sort((a,b)=>b[1]-a[1]).map(n=>n[0]), els=[...x.els].slice(0,6), cd=x.cd.size===1?[...x.cd][0]:'';
+    return `<button class="hab-ef-card" data-busca="${esc(nomes[0])}"><span class="hab-ef-els">${els.map(icAt).join('')}</span><b>${esc(nomes.slice(0,3).join(' · '))}${nomes.length>3?` <em>+${nomes.length-3}</em>`:''}</b><p>${esc(x.desc)}</p><small>${x.ds.size} dragã${x.ds.size>1?'os':'o'}${cdTxt(cd)}</small></button>`; }).join('');
   $('#hab-skins').innerHTML=skins.sort((a,b)=>forca(b)-forca(a)).map(k=>{ const d=POR.get(k);
     return `<button class="pop-card hab-sk" data-k="${esc(k)}"><span class="mini">${foto(d)}</span><b>${esc(d.nome)}</b><span class="meta">${rar(d)}</span><small>✨ ${HB[k].sk.map(esc).join(' · ')}</small></button>`; }).join('');
-  const top=[]; for(const k of ks){ const d=POR.get(k); if(!d) continue; for(const a of todosAt(HB[k])) if(a[2]) top.push({d,a}); }
+  const top=[]; for(const k of ks){ const d=POR.get(k); for(const a of todosAt(HB[k])) if(a[2]) top.push({d,a}); }
   top.sort((x,y)=>y.a[2]-x.a[2]);
   const vistos=new Set(), l=[]; for(const x of top){ const ch=x.a[0]+'|'+x.d.k; if(vistos.has(ch)) continue; vistos.add(ch); l.push(x); if(l.length>=15) break; }
-  $('#hab-top').innerHTML=l.map((x,i)=>`<button class="hab-top-it" data-k="${esc(x.d.k)}"><span class="pop-pos">${i+1}</span><span class="mini">${foto(x.d)}</span><span class="hab-top-t"><b>${esc(x.a[0])}${x.a[3]?' <span class="esp">★</span>':''}</b><small>${esc(x.d.nome)}</small></span><span class="hab-el">${icAt(x.a[1])}${NOME_EL(x.a[1])}</span><span class="hab-pw"><b>${fmtN(x.a[2])}</b><small>de poder</small></span></button>`).join('');
+  $('#hab-top').innerHTML=l.map((x,i)=>`<button class="hab-top-it" data-k="${esc(x.d.k)}"><span class="pop-pos">${i+1}</span><span class="mini">${foto(x.d)}</span><span class="hab-top-t"><b>${esc(x.a[0])}${selo(x.a)}</b><small>${esc(x.d.nome)}</small></span><span class="hab-el">${icAt(x.a[1])}${NOME_EL(x.a[1])}</span><span class="hab-pw"><b>${fmtN(x.a[2])}</b><small>de poder</small></span></button>`).join('');
 }
 function listaHab(){
   const q=sem($('#busca-hab').value||'');
-  const l=Object.keys(HB).map(k=>POR.get(k)).filter(d=>d&&(!hFil.has('esp')||nEsp(d.k))&&(!hFil.has('sk')||HB[d.k].sk)&&(!hFil.has('tr')||HB[d.k].eft)
-    &&(!q||sem(d.nome).includes(q)||sem(d.en).includes(q)||todosAt(HB[d.k]).some(a=>sem(a[0]||'').includes(q))));
   const porNome=d=>q&&(sem(d.nome).includes(q)||sem(d.en).includes(q))?0:1;
-  return l.sort((a,b)=>porNome(a)-porNome(b)).sort((a,b)=>porNome(a)-porNome(b)||(hOrd==='nome'?(a,b)=>a.nome.localeCompare(b.nome,'pt'):hOrd==='esp'?(a,b)=>nEsp(b.k)-nEsp(a.k)||forca(b.k)-forca(a.k):(a,b)=>forca(b.k)-forca(a.k)||a.nome.localeCompare(b.nome,'pt'))(a,b));
+  const l=Object.keys(HB).map(k=>POR.get(k)).filter(d=>d&&(!hRar.size||hRar.has(d.rar))
+    &&(!hFil.has('esp')||nEsp(d.k))&&(!hFil.has('hab')||nHab(d.k))&&(!hFil.has('sk')||HB[d.k].sk)&&(!hFil.has('cr')||d.cria)&&(!hFil.has('nc')||!d.cria)
+    &&(!q||!porNome(d)||todosAt(HB[d.k]).some(a=>sem(a[0]||'').includes(q))));
+  const ord=hOrd==='nome'?(a,b)=>a.nome.localeCompare(b.nome,'pt'):hOrd==='esp'?(a,b)=>nHab(b.k)-nHab(a.k)||nEsp(b.k)-nEsp(a.k)||forca(b.k)-forca(a.k)
+    :hOrd==='rar'?(a,b)=>RAR[b.rar].o-RAR[a.rar].o||forca(b.k)-forca(a.k):(a,b)=>forca(b.k)-forca(a.k)||a.nome.localeCompare(b.nome,'pt');
+  return l.sort((a,b)=>porNome(a)-porNome(b)||ord(a,b));
 }
 function desenhaListaHab(){
   const l=listaHab();
-  $('#hab-itens').innerHTML=l.slice(0,hLim).map(d=>{ const h=HB[d.k], e=nEsp(d.k);
-    return `<button class="r-item${hSel===d.k?' on':''}" data-k="${esc(d.k)}"><span class="mini">${foto(d)}</span><span class="r-txt"><b>${esc(d.nome)}${h.sk?' <span class="esp">✨</span>':''}</b><small>Mais forte: ${fmtN(forca(d.k))}${e?` · ${e} especia${e>1?'is':'l'}`:''}</small></span><span class="r-seta">›</span></button>`; }).join('')||'<p class="vazio-res">Nada encontrado.</p>';
+  $('#hab-itens').innerHTML=l.slice(0,hLim).map(d=>{ const h=HB[d.k], hb=nHab(d.k), e=nEsp(d.k);
+    return `<button class="r-item${hSel===d.k?' on':''}" data-k="${esc(d.k)}"><span class="mini">${foto(d)}</span><span class="r-txt"><b>${esc(d.nome)}${h.sk?' <span class="esp">✨</span>':''}</b><small>${rar(d)} ${fmtN(forca(d.k))}${hb?` · ✦ ${hb}`:e?` · ★ ${e}`:''}${d.cria?'':' · <span class="nc">não cruza</span>'}</small></span><span class="r-seta">›</span></button>`; }).join('')||'<p class="vazio-res">Nada encontrado.</p>';
   $('#hab-mais').hidden=l.length<=hLim;
   $('#hab-cont').textContent=`${Math.min(hLim,l.length)} / ${l.length} dragões mostrados`;
 }
 function linhaAt(a){
-  const [n,e,p,s,lv,t]=a, w=p?Math.max(4,p/MAXP*100):0;
-  return `<div class="hab-at${s?' esp-at':''}"><span class="hab-el-ic">${icAt(e)}</span><div class="hab-at-t"><b>${esc(n||'—')}${s?' <span class="esp" title="Ataque especial">★ Especial</span>':''}</b><small>${NOME_EL(e)}${lv!=null?` · libera no nível ${lv}`:''}${t!=null?` · treino de ${fmtHoras(t)}`:''}</small><span class="hab-barra"><i style="width:${w.toFixed(1)}%;background:${e==='fisico'?'#c9b79c':(EL[e]?.c||'#8a9bb4')}"></i></span></div><span class="hab-pw"><b>${fmtN(p)}</b><small>poder</small></span></div>`;
+  const [n,e,p,s,lv,t]=a, w=p?Math.max(4,p/MAXP*100):0, ef=efeito(a), tr=ehTreino(a);
+  const onde=lv!=null?`libera no nível ${lv}${t!=null?` · também no treino (${fmtHoras(t)})`:''}`:t!=null?`treino de ${fmtHoras(t)}`:'';
+  return `<div class="hab-at${ehHab(a)?' hab-at-h':s?' esp-at':''}"><span class="hab-el-ic">${icAt(e)}</span><div class="hab-at-t"><b>${esc(n||'—')}${selo(a)}</b><small>${NOME_EL(e)}${onde?' · '+onde:''}</small>`
+    +(ef?`<p class="hab-desc">✦ ${esc(ef[0])}${ef[1]?`<span> Recarga: ${esc(ef[1])} turno${ef[1]==='1'?'':'s'}.</span>`:''}</p>`:ehHab(a)?'<p class="hab-desc">✦ Habilidade com efeito em batalha; a wiki ainda não detalha qual.</p>':'')
+    +`<span class="hab-barra"><i style="width:${w.toFixed(1)}%;background:${e==='fisico'?'#c9b79c':(EL[e]?.c||'#8a9bb4')}"></i></span></div><span class="hab-pw"><b>${fmtN(p)}</b><small>poder</small></span></div>`;
 }
 function blocoEf(ef,tit){
   if(!ef) return '';
   return `<div class="hab-ef"><h3>${tit}</h3><div class="hab-ef-g">${EF_ROT.filter(([k])=>ef[k]&&ef[k].length).map(([k,t,cl])=>`<div class="hab-ef-l ${cl}"><small>${t}</small><span>${ef[k].map(e=>`<span class="tag">${icAt(e)}${esc(NOME_EL(e))}</span>`).join('')}</span></div>`).join('')}</div></div>`;
 }
+function blocoCria(d){
+  const o=obtencao(d), rota=ROTAS[d.k]&&ROTAS[d.k][0];
+  return `<div class="hab-cria ${o.ok?'sim':'nao'}"><span class="hab-cria-ic">${o.ok?'🥚':'🚫'}</span><div><small>COMO CONSEGUIR</small><b>${o.txt}</b><p>${o.det}</p></div>`
+    +(o.ok?`<div class="hab-cria-bts"><button class="bt-calc r-usar" data-alvo="${esc(d.k)}">🥚 Ver possíveis cruzamentos</button>${rota?`<button class="bt-sec" data-rota="${esc(d.k)}">Ver rota completa</button>`:''}</div>`:'')+'</div>';
+}
 function desenhaHab(){
   const box=$('#hab-painel'), d=POR.get(hSel), h=d&&HB[d.k];
-  if(!h){ box.innerHTML='<div class="r-vazio">Escolha um dragão na lista para ver os ataques, os especiais e contra quais elementos ele é forte.</div>'; return; }
-  const nivel=h.a.filter(a=>a[4]!=null||a[5]==null).filter(a=>a[5]==null), treino=h.a.filter(a=>a[5]!=null);
-  const melhor=todosAt(h).reduce((m,a)=>(a[2]||0)>(m?.[2]||0)?a:m,null), e=nEsp(d.k);
-  box.innerHTML=`<div class="r-cab"><span class="mini">${foto(d,1)}</span><div><small>HABILIDADES DE</small><h2>${esc(d.nome)}</h2><div class="meta">${rar(d)}${tagsEl(d)}</div></div>
-      <div class="r-num"><span><b>${h.a.length}</b>ATAQUES</span><span><b>${e}</b>ESPECIAIS</span><span><b>${fmtN(forca(d.k))}</b>MAIS FORTE</span></div></div>`
-    +(h.sk?`<div class="hab-skill"><span class="hab-skill-ic">✨</span><div><b>Habilidade especial: ${h.sk.map(esc).join(', ')}</b><p>Este dragão tem ${h.sk.length>1?'skins':'uma skin'} de habilidade. Ela muda a aparência dele${h.ax?' e libera os ataques mostrados em “Com habilidade especial”':''}.</p></div></div>`:'')
-    +(melhor?`<div class="hab-melhor"><small>ATAQUE MAIS FORTE</small><div>${icAt(melhor[1])}<b>${esc(melhor[0])}</b>${melhor[3]?'<span class="esp">★ Especial</span>':''}<span class="hab-pw"><b>${fmtN(melhor[2])}</b><small>poder</small></span></div></div>`:'')
+  if(!h){ box.innerHTML='<div class="r-vazio">Escolha um dragão na lista para ver as habilidades especiais, os ataques e contra quais elementos ele é forte.</div>'; return; }
+  const nivel=h.a.filter(a=>!ehTreino(a)), treino=h.a.filter(ehTreino), habs=todosAt(h).filter(ehHab);
+  const vistas=new Set(), habsU=habs.filter(a=>!vistas.has(a[0])&&vistas.add(a[0]));
+  const melhor=todosAt(h).reduce((m,a)=>(a[2]||0)>(m?.[2]||0)?a:m,null), o=obtencao(d);
+  box.innerHTML=`<div class="r-cab"><span class="mini">${foto(d,1)}</span><div><small>HABILIDADES DE</small><h2>${esc(d.nome)}</h2><div class="meta">${rar(d)}${tagsEl(d)}</div><span class="hab-ob ${o.ok?'sim':'nao'}">${o.ok?'🥚 Obtido por cruzamento':'🚫 Não é obtido por cruzamento'}</span></div>
+      <div class="r-num"><span><b>${h.a.length}</b>ATAQUES</span><span><b>${habsU.length}</b>HABILIDADES</span><span><b>${fmtN(forca(d.k))}</b>MAIS FORTE</span></div></div>`
+    +(habsU.length?`<div class="hab-lista-h"><h3>✦ Habilidades especiais</h3>${habsU.map(a=>{ const ef=efeito(a); return `<div class="hab-h"><span class="hab-el-ic">${icAt(a[1])}</span><div><b>${esc(a[0])}</b><small>${NOME_EL(a[1])} · ${fmtN(a[2])} de poder${ef?cdTxt(ef[1]):''}</small><p>${esc(ef?ef[0]:'Tem efeito em batalha; a wiki ainda não detalha qual.')}</p></div></div>`; }).join('')}</div>`:'')
+    +(h.sk?`<div class="hab-skill"><span class="hab-skill-ic">✨</span><div><b>Skin de habilidade: ${h.sk.map(esc).join(', ')}</b><p>Ao equipar ${h.sk.length>1?'uma dessas skins':'essa skin'}, o dragão muda de aparência${h.ax?' e troca os ataques pelos de “Com skin de habilidade”, mais abaixo':''}.</p></div></div>`:'')
+    +(melhor?`<div class="hab-melhor"><small>ATAQUE MAIS FORTE</small><div>${icAt(melhor[1])}<b>${esc(melhor[0])}</b>${selo(melhor)}<span class="hab-pw"><b>${fmtN(melhor[2])}</b><small>poder</small></span></div></div>`:'')
     +(nivel.length?`<div class="r-etapa"><div class="r-et-cab"><span class="num">1</span><div><b>Ao subir de nível</b><small>Liberados automaticamente conforme o dragão evolui.</small></div></div>${nivel.map(linhaAt).join('')}</div>`:'')
-    +(treino.length?`<div class="r-etapa"><div class="r-et-cab"><span class="num">2</span><div><b>No Centro de Treino</b><small>Aprendidos treinando; o tempo é o de cada treino.</small></div></div>${treino.map(linhaAt).join('')}</div>`:'')
-    +(h.ax||[]).map(x=>`<div class="r-etapa"><div class="r-et-cab"><span class="num">✨</span><div><b>Com habilidade especial</b><small>Ataques do dragão com a skin de habilidade.</small></div></div>${x.a.map(linhaAt).join('')}</div>`).join('')
+    +(treino.length?`<div class="r-etapa"><div class="r-et-cab"><span class="num">2</span><div><b>No Centro de Treino</b><small>Ataques novos aprendidos treinando; o tempo é o de cada treino.</small></div></div>${treino.map(linhaAt).join('')}</div>`:'')
+    +(h.ax||[]).map(x=>`<div class="r-etapa"><div class="r-et-cab"><span class="num">✨</span><div><b>Com skin de habilidade</b><small>Ataques do dragão com a skin equipada.</small></div></div>${x.a.map(linhaAt).join('')}</div>`).join('')
     +blocoEf(h.ef,'Contra quais elementos')+blocoEf(h.eft,'Depois de aprender os ataques do Centro de Treino')
-    +`<div class="r-final"><div><small>PRÓXIMO PASSO</small><h3>Quer esse dragão?</h3><p class="nota">${ROTAS[d.k]&&ROTAS[d.k][0]?'Veja a rota de cruzamento a partir dos elementais.':d.cria?'Veja os casais que geram este dragão.':'Ele não nasce de cruzamento: vem de eventos, loja ou recompensas.'}</p></div>${ROTAS[d.k]&&ROTAS[d.k][0]?`<button class="bt-calc r-usar" data-rota="${esc(d.k)}">→ Ver rota</button>`:d.cria?`<button class="bt-calc r-usar" data-alvo="${esc(d.k)}">→ Ver casais</button>`:''}</div>`;
+    +blocoCria(d);
 }
 function abreHab(k){ hSel=k; S.hab=k; desenhaListaHab(); desenhaHab(); salva(); if(innerWidth<900) $('#hab-painel').scrollIntoView({behavior:'smooth'}); }
 function desenhaAbaHab(){
   carregaHab(()=>{ if(!hSel) hSel=S.hab||null; if(!HB[hSel]) hSel=null; desenhaHabTopo(); desenhaListaHab(); desenhaHab(); });
 }
-$('#filtros-hab').innerHTML=[['esp','★ Com ataque especial'],['sk','✨ Com habilidade especial'],['tr','Muda depois do treino']].map(([k,t])=>`<button class="chip" data-f="${k}">${t}</button>`).join('');
-$('#filtros-hab').onclick=e=>{ const b=e.target.closest('.chip'); if(!b||!HB) return; const k=b.dataset.f; hFil.has(k)?hFil.delete(k):hFil.add(k); b.classList.toggle('on'); hLim=30; desenhaListaHab(); };
+$('#filtros-hab').innerHTML=[['hab','✦ Com habilidade especial'],['esp','★ Com ataque especial'],['sk','✨ Com skin de habilidade'],['cr','🥚 Obtido por cruzamento'],['nc','🚫 Não cruza']].map(([k,t])=>`<button class="chip" data-f="${k}">${t}</button>`).join('');
+$('#filtros-hab-rar').innerHTML=Object.entries(RAR).map(([k,r])=>`<button class="chip" data-rar="${k}"><i style="background:${r.c};border-radius:3px"></i>${r.n}</button>`).join('');
+$('#filtros-hab').onclick=e=>{ const b=e.target.closest('.chip'); if(!b||!HB) return; const k=b.dataset.f; hFil.has(k)?hFil.delete(k):hFil.add(k);
+  if(k==='cr'||k==='nc'){ const o=k==='cr'?'nc':'cr'; hFil.delete(o); $(`#filtros-hab .chip[data-f=${o}]`).classList.remove('on'); }
+  b.classList.toggle('on',hFil.has(k)); hLim=30; desenhaListaHab(); };
+$('#filtros-hab-rar').onclick=e=>{ const b=e.target.closest('.chip'); if(!b||!HB) return; const k=b.dataset.rar; hRar.has(k)?hRar.delete(k):hRar.add(k); b.classList.toggle('on'); hLim=30; desenhaListaHab(); };
 $('#ordem-hab').onchange=e=>{ hOrd=e.target.value; hLim=30; if(HB) desenhaListaHab(); };
 $('#busca-hab').addEventListener('input',()=>{ hLim=30; if(HB) desenhaListaHab(); });
 $('#hab-mais').onclick=()=>{ hLim+=40; desenhaListaHab(); };
 $('#hab-itens').addEventListener('click',e=>{ const b=e.target.closest('.r-item'); if(b) abreHab(b.dataset.k); });
+$('#hab-efeitos').addEventListener('click',e=>{ const b=e.target.closest('[data-busca]'); if(!b) return; $('#busca-hab').value=b.dataset.busca; hLim=30; desenhaListaHab();
+  const l=listaHab(); if(l[0]) abreHab(l[0].k); $('#busca-hab').scrollIntoView({behavior:'smooth',block:'start'}); });
 $('#hab-skins').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b){ abreHab(b.dataset.k); $('#hab-painel').scrollIntoView({behavior:'smooth',block:'start'}); } });
 $('#hab-top').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b){ abreHab(b.dataset.k); $('#hab-painel').scrollIntoView({behavior:'smooth',block:'start'}); } });
 $('#hab-painel').addEventListener('click',e=>{ const r=e.target.closest('[data-rota]'), a=e.target.closest('[data-alvo]');

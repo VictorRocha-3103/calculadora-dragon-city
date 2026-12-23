@@ -186,9 +186,17 @@
         <span class="num">01</span>
         <div><small>Ataques e habilidades especiais</small><h1>Habilidades dos dragões</h1></div>
       </div>
-      <p class="pop-fonte">Cada dragão tem 4 ataques que libera subindo de nível e outros 4 que aprende no Centro de Treino. Os marcados com ★ são ataques especiais. Alguns dragões também têm habilidades especiais, que vêm com uma skin de habilidade e mudam a aparência e, em alguns casos, os ataques.</p>
+      <p class="pop-fonte">Cada dragão libera ataques subindo de nível e aprende outros no Centro de Treino. Veja a diferença entre os selos:</p>
+      <div class="hab-legenda">
+        <div><span class="esp hab-s">✦ Habilidade</span><p>Habilidade especial: um ataque com efeito em batalha, como acertar várias vezes, curar o time, roubar vida ou dar turno extra. Depois de usada, precisa esperar alguns turnos (recarga).</p></div>
+        <div><span class="esp">★ Especial</span><p>Ataque especial: mais forte que os ataques comuns, mas sem efeito extra.</p></div>
+        <div><span class="esp">✨ Skin</span><p>Skin de habilidade: muda a aparência do dragão e, em alguns casos, os ataques dele.</p></div>
+      </div>
       <div class="ini-num" id="hab-num"></div>
-      <h2 class="ini-tit">✨ Dragões com habilidade especial</h2>
+      <h2 class="ini-tit">✦ O que cada habilidade especial faz</h2>
+      <p class="pop-fonte">Toque em uma habilidade para ver os dragões que a usam.</p>
+      <div class="hab-efeitos" id="hab-efeitos"></div>
+      <h2 class="ini-tit">✨ Dragões com skin de habilidade</h2>
       <div class="hab-faixa" id="hab-skins"></div>
     </div>
     <div class="bloco rotas">
@@ -196,7 +204,9 @@
         <b class="r-tit">Escolha o dragão</b>
         <input class="busca" id="busca-hab" placeholder="Buscar dragão ou ataque…" autocomplete="off">
         <div class="filtros mini-f" id="filtros-hab"></div>
-        <label class="hab-ordem">Ordenar por <select id="ordem-hab"><option value="forca">Ataque mais forte</option><option value="esp">Mais ataques especiais</option><option value="nome">Nome</option></select></label>
+        <small class="hab-f-tit">Raridade</small>
+        <div class="filtros mini-f" id="filtros-hab-rar"></div>
+        <label class="hab-ordem">Ordenar por <select id="ordem-hab"><option value="forca">Ataque mais forte</option><option value="esp">Mais habilidades especiais</option><option value="rar">Raridade</option><option value="nome">Nome</option></select></label>
         <div class="r-itens" id="hab-itens"></div>
         <button class="bt-mais" id="hab-mais">+ Carregar mais dragões</button>
         <small class="r-cont" id="hab-cont"></small>
