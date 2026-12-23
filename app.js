@@ -473,7 +473,7 @@ const icAt=e=>e==='fisico'?`<img class="ic-el" src="el/fisico.webp" alt="" loadi
 const fmtHoras=h=>h==null?'':h>=24&&h%24===0?`${h/24} dia${h>24?'s':''}`:h<1?`${Math.round(h*60)} min`:`${String(h).replace('.',',')} h`;
 const fmtN=n=>n==null?'—':n.toLocaleString('pt-BR');
 const EF_ROT=[['crit','Dano crítico (2x) em','bom'],['fraco','Dano fraco (½) em','mau'],['nulo','Não causa dano em','mau'],['sofre','Recebe dano crítico de','mau'],['resiste','Resiste a','bom'],['imune','Imune a','bom']];
-let HB=null, HEF=[], hSel=null, hLim=30, hFil=new Set(), hRar=new Set(), hOrd='forca', MAXP=3000;
+let HB=null, HEF=[], hEf=null, hSel=null, hLim=30, hFil=new Set(), hRar=new Set(), hOrd='forca', MAXP=3000;
 const todosAt=h=>[...h.a,...(h.ax||[]).flatMap(x=>x.a)];
 const efeito=a=>a[6]!=null?HEF[a[6]]:null;
 const ehHab=a=>a[3]===2||a[6]!=null;              // habilidade especial: ataque com efeito em batalha
@@ -482,7 +482,7 @@ const nEsp=k=>{ const h=HB[k]; return h?h.a.filter(a=>a[3]).length:0; };
 const nHab=k=>{ const h=HB[k]; return h?todosAt(h).filter(ehHab).length:0; };
 const ehTreino=a=>a[4]==null&&a[5]!=null;
 const selo=a=>ehHab(a)?' <span class="esp hab-s" title="Habilidade especial: tem efeito em batalha">✦ Habilidade</span>':a[3]?' <span class="esp" title="Ataque especial">★ Especial</span>':'';
-const cdTxt=c=>c?` · recarga de ${c} turno${c==='1'?'':'s'}`:'';
+const cdTxt=c=>!c?'':c==='0'?' · sem recarga':` · recarga de ${c} turno${c==='1'?'':'s'}`;
 function obtencao(d){
   if(d.cria) return {ok:1,txt:'Obtido por cruzamento',det:ROTAS[d.k]&&ROTAS[d.k][0]?'Tem rota de cruzamento a partir dos elementais.':'Nasce de cruzamento, mas precisa de um pai especial.'};
   return {ok:0,txt:'Não é obtido por cruzamento',det:d.onde==='santuario'?'Vem do Santuário.':d.onde?'Vem do Mundo Antigo.':'Vem de eventos, loja, baú ou recompensas.'};
@@ -508,7 +508,8 @@ function desenhaHabTopo(){
     x.nomes.set(a[0],(x.nomes.get(a[0])||0)+1); x.ds.add(k); x.els.add(a[1]); if(HEF[a[6]][1]) x.cd.add(HEF[a[6]][1]); g.set(ch,x); }
   const lista=[...g.values()].sort((a,b)=>b.ds.size-a.ds.size);
   $('#hab-efeitos').innerHTML=lista.map(x=>{ const nomes=[...x.nomes].sort((a,b)=>b[1]-a[1]).map(n=>n[0]), els=[...x.els].slice(0,6), cd=x.cd.size===1?[...x.cd][0]:'';
-    return `<button class="hab-ef-card" data-busca="${esc(nomes[0])}"><span class="hab-ef-els">${els.map(icAt).join('')}</span><b>${esc(nomes.slice(0,3).join(' · '))}${nomes.length>3?` <em>+${nomes.length-3}</em>`:''}</b><p>${esc(x.desc)}</p><small>${x.ds.size} dragã${x.ds.size>1?'os':'o'}${cdTxt(cd)}</small></button>`; }).join('');
+    return `<button class="hab-ef-card${hEf===x.desc?' on':''}" data-ef="${esc(x.desc)}" data-nome="${esc(nomes.slice(0,2).join(' · '))}"><span class="hab-ef-els">${els.map(icAt).join('')}</span><b>${esc(nomes.slice(0,3).join(' · '))}${nomes.length>3?` <em>+${nomes.length-3}</em>`:''}</b><p>${esc(x.desc)}</p><small>${x.ds.size} dragã${x.ds.size>1?'os':'o'}${cdTxt(cd)}</small></button>`; }).join('');
+  $('#acc-skins-n').textContent=`${skins.length} dragões têm skin que muda a aparência. Toque para abrir.`;
   $('#hab-skins').innerHTML=skins.sort((a,b)=>forca(b)-forca(a)).map(k=>{ const d=POR.get(k);
     return `<button class="pop-card hab-sk" data-k="${esc(k)}"><span class="mini">${foto(d)}</span><b>${esc(d.nome)}</b><span class="meta">${rar(d)}</span><small>✨ ${HB[k].sk.map(esc).join(' · ')}</small></button>`; }).join('');
   const top=[]; for(const k of ks){ const d=POR.get(k); for(const a of todosAt(HB[k])) if(a[2]) top.push({d,a}); }
@@ -520,7 +521,7 @@ function listaHab(){
   const q=sem($('#busca-hab').value||'');
   const porNome=d=>q&&(sem(d.nome).includes(q)||sem(d.en).includes(q))?0:1;
   const l=Object.keys(HB).map(k=>POR.get(k)).filter(d=>d&&(!hRar.size||hRar.has(d.rar))
-    &&(!hFil.has('esp')||nEsp(d.k))&&(!hFil.has('hab')||nHab(d.k))&&(!hFil.has('sk')||HB[d.k].sk)&&(!hFil.has('cr')||d.cria)&&(!hFil.has('nc')||!d.cria)
+    &&(!hEf||todosAt(HB[d.k]).some(a=>a[6]!=null&&HEF[a[6]][0]===hEf))&&(!hFil.has('esp')||nEsp(d.k))&&(!hFil.has('hab')||nHab(d.k))&&(!hFil.has('sk')||HB[d.k].sk)&&(!hFil.has('cr')||d.cria)&&(!hFil.has('nc')||!d.cria)
     &&(!q||!porNome(d)||todosAt(HB[d.k]).some(a=>sem(a[0]||'').includes(q))));
   const ord=hOrd==='nome'?(a,b)=>a.nome.localeCompare(b.nome,'pt'):hOrd==='esp'?(a,b)=>nHab(b.k)-nHab(a.k)||nEsp(b.k)-nEsp(a.k)||forca(b.k)-forca(a.k)
     :hOrd==='rar'?(a,b)=>RAR[b.rar].o-RAR[a.rar].o||forca(b.k)-forca(a.k):(a,b)=>forca(b.k)-forca(a.k)||a.nome.localeCompare(b.nome,'pt');
@@ -537,7 +538,7 @@ function linhaAt(a){
   const [n,e,p,s,lv,t]=a, w=p?Math.max(4,p/MAXP*100):0, ef=efeito(a), tr=ehTreino(a);
   const onde=lv!=null?`libera no nível ${lv}${t!=null?` · também no treino (${fmtHoras(t)})`:''}`:t!=null?`treino de ${fmtHoras(t)}`:'';
   return `<div class="hab-at${ehHab(a)?' hab-at-h':s?' esp-at':''}"><span class="hab-el-ic">${icAt(e)}</span><div class="hab-at-t"><b>${esc(n||'—')}${selo(a)}</b><small>${NOME_EL(e)}${onde?' · '+onde:''}</small>`
-    +(ef?`<p class="hab-desc">✦ ${esc(ef[0])}${ef[1]?`<span> Recarga: ${esc(ef[1])} turno${ef[1]==='1'?'':'s'}.</span>`:''}</p>`:ehHab(a)?'<p class="hab-desc">✦ Habilidade com efeito em batalha; a wiki ainda não detalha qual.</p>':'')
+    +(ef?`<p class="hab-desc">✦ ${esc(ef[0])}${ef[1]?`<span>${ef[1]==='0'?' Sem recarga.':` Recarga: ${esc(ef[1])} turno${ef[1]==='1'?'':'s'}.`}</span>`:''}</p>`:ehHab(a)?'<p class="hab-desc">✦ Habilidade com efeito em batalha; a wiki ainda não detalha qual.</p>':'')
     +`<span class="hab-barra"><i style="width:${w.toFixed(1)}%;background:${e==='fisico'?'#c9b79c':(EL[e]?.c||'#8a9bb4')}"></i></span></div><span class="hab-pw"><b>${fmtN(p)}</b><small>poder</small></span></div>`;
 }
 function blocoEf(ef,tit){
@@ -580,8 +581,16 @@ $('#ordem-hab').onchange=e=>{ hOrd=e.target.value; hLim=30; if(HB) desenhaListaH
 $('#busca-hab').addEventListener('input',()=>{ hLim=30; if(HB) desenhaListaHab(); });
 $('#hab-mais').onclick=()=>{ hLim+=40; desenhaListaHab(); };
 $('#hab-itens').addEventListener('click',e=>{ const b=e.target.closest('.r-item'); if(b) abreHab(b.dataset.k); });
-$('#hab-efeitos').addEventListener('click',e=>{ const b=e.target.closest('[data-busca]'); if(!b) return; $('#busca-hab').value=b.dataset.busca; hLim=30; desenhaListaHab();
-  const l=listaHab(); if(l[0]) abreHab(l[0].k); $('#busca-hab').scrollIntoView({behavior:'smooth',block:'start'}); });
+function poeFiltroEf(desc,nome){
+  hEf=desc; hLim=30; const box=$('#hab-f-ef');
+  box.hidden=!desc; box.innerHTML=desc?`<span>✦ ${esc(nome)}</span><button aria-label="Tirar filtro">✕</button>`:'';
+  document.querySelectorAll('#hab-efeitos .hab-ef-card').forEach(c=>c.classList.toggle('on',c.dataset.ef===desc));
+  desenhaListaHab();
+}
+$('#hab-efeitos').addEventListener('click',e=>{ const b=e.target.closest('[data-ef]'); if(!b) return;
+  poeFiltroEf(b.dataset.ef,b.dataset.nome); $('#acc-efeitos').open=false; $('#busca-hab').value='';
+  const l=listaHab(); if(l[0]) abreHab(l[0].k); desenhaListaHab(); $('#hab-itens').closest('.rotas').scrollIntoView({behavior:'smooth',block:'start'}); });
+$('#hab-f-ef').addEventListener('click',e=>{ if(e.target.closest('button')) poeFiltroEf(null); });
 $('#hab-skins').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b){ abreHab(b.dataset.k); $('#hab-painel').scrollIntoView({behavior:'smooth',block:'start'}); } });
 $('#hab-top').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b){ abreHab(b.dataset.k); $('#hab-painel').scrollIntoView({behavior:'smooth',block:'start'}); } });
 $('#hab-painel').addEventListener('click',e=>{ const r=e.target.closest('[data-rota]'), a=e.target.closest('[data-alvo]');

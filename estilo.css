@@ -529,3 +529,21 @@ body.modal-aberto{overflow:hidden}
 .hab-cria-bts{display:flex;gap:8px;flex-wrap:wrap}.hab-cria-bts .bt-calc{margin:0;width:auto}
 .hab-f-tit{display:block;color:var(--mute);font-size:12px;margin:8px 0 4px}
 .r-item .nc{color:var(--rosa)}.r-item small .rar{font-size:10px;padding:1px 6px}
+/* Habilidades: seções recolhíveis e filtro por habilidade */
+.hab-acc{margin:12px 0;border:1px solid #c79bff44;border-radius:14px;background:linear-gradient(135deg,#1c163866,var(--card2));overflow:hidden}
+.hab-acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:56px}
+.hab-acc summary::-webkit-details-marker{display:none}
+.hab-acc summary>span{flex:1}.hab-acc summary b{display:block;font-size:16px}.hab-acc summary small{color:var(--mute);font-size:13px}
+.hab-acc-seta{font-style:normal;font-size:22px;color:#c79bff;transition:transform .25s}
+.hab-acc[open] .hab-acc-seta{transform:rotate(180deg)}
+.hab-acc:hover{border-color:#c79bff}
+.hab-acc>.hab-efeitos,.hab-acc>.hab-faixa{padding:0 16px 16px;margin:0;animation:entraAba .3s ease both}
+.hab-ef-card.on{border-color:#c79bff;box-shadow:0 0 0 2px #c79bff55}
+.hab-f-ativo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:6px 6px 6px 12px;border-radius:99px;background:#c79bff22;border:1px solid #c79bff;color:#dccbff;font-size:13px;font-weight:600}
+.hab-f-ativo[hidden]{display:none}
+.hab-f-ativo button{width:30px;height:30px;border-radius:50%;background:#0006;color:#fff}
+@media(max-width:700px){
+  #filtros-hab,#filtros-hab-rar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+  #filtros-hab::-webkit-scrollbar,#filtros-hab-rar::-webkit-scrollbar{display:none}
+  #filtros-hab .chip,#filtros-hab-rar .chip{flex:0 0 auto;white-space:nowrap}
+}

@@ -193,16 +193,20 @@
         <div><span class="esp">✨ Skin</span><p>Skin de habilidade: muda a aparência do dragão e, em alguns casos, os ataques dele.</p></div>
       </div>
       <div class="ini-num" id="hab-num"></div>
-      <h2 class="ini-tit">✦ O que cada habilidade especial faz</h2>
-      <p class="pop-fonte">Toque em uma habilidade para ver os dragões que a usam.</p>
-      <div class="hab-efeitos" id="hab-efeitos"></div>
-      <h2 class="ini-tit">✨ Dragões com skin de habilidade</h2>
-      <div class="hab-faixa" id="hab-skins"></div>
+      <details class="hab-acc" id="acc-efeitos">
+        <summary><span><b>✦ Filtrar por habilidade especial</b><small>Veja o que cada uma faz e toque para mostrar só os dragões que a usam.</small></span><i class="hab-acc-seta">⌄</i></summary>
+        <div class="hab-efeitos" id="hab-efeitos"></div>
+      </details>
+      <details class="hab-acc" id="acc-skins">
+        <summary><span><b>✨ Dragões com skin de habilidade</b><small id="acc-skins-n">Toque para abrir a lista.</small></span><i class="hab-acc-seta">⌄</i></summary>
+        <div class="hab-faixa" id="hab-skins"></div>
+      </details>
     </div>
     <div class="bloco rotas">
       <aside class="r-lista">
         <b class="r-tit">Escolha o dragão</b>
         <input class="busca" id="busca-hab" placeholder="Buscar dragão ou ataque…" autocomplete="off">
+        <div class="hab-f-ativo" id="hab-f-ef" hidden></div>
         <div class="filtros mini-f" id="filtros-hab"></div>
         <small class="hab-f-tit">Raridade</small>
         <div class="filtros mini-f" id="filtros-hab-rar"></div>
