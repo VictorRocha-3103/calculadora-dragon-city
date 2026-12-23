@@ -629,4 +629,17 @@ function inicia(data){
 }
 window.claude?.hot?.snapshot?.(snap);
 window.claude?.hot?.ready ? window.claude.hot.ready(inicia) : inicia(window.claude?.hot?.data);
+/* ===== App instalável (PWA) ===== */
+(function(){
+  let pedido=null; const bt=$('#bt-instalar'), dica=$('#dica-ios');
+  const instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  let topo=true; try{ topo=window.top===window; }catch(e){ topo=false; }
+  if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost') && topo) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(instalado||!topo) return;
+  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); pedido=e; bt.hidden=false; });
+  addEventListener('appinstalled',()=>{ bt.hidden=true; pedido=null; });
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios) bt.hidden=false;
+  bt.onclick=async()=>{ if(pedido){ pedido.prompt(); await pedido.userChoice; pedido=null; bt.hidden=true; } else dica.hidden=!dica.hidden; };
+})();
 }

@@ -8,6 +8,29 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta name="description" content="Calculadora de cruzamentos de Dragon City em português: escolha os pais e veja a chance de cada filhote, as rotas para chegar em qualquer dragão, as habilidades especiais e muito mais.">
+<meta name="theme-color" content="#0a1424">
+<link rel="canonical" href="https://victorrocha-3103.github.io/calculadora-dragon-city/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dragon Breeding">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Dragon Breeding">
+<meta property="og:title" content="Dragon Breeding · Calculadora de cruzamentos Dragon City">
+<meta property="og:description" content="Calculadora de cruzamentos de Dragon City em português: escolha os pais e veja a chance de cada filhote, as rotas para chegar em qualquer dragão, as habilidades especiais e muito mais.">
+<meta property="og:url" content="https://victorrocha-3103.github.io/calculadora-dragon-city/">
+<meta property="og:image" content="https://victorrocha-3103.github.io/calculadora-dragon-city/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Dragon Breeding com dragões de Dragon City">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dragon Breeding · Calculadora de cruzamentos Dragon City">
+<meta name="twitter:description" content="Calculadora de cruzamentos de Dragon City em português: escolha os pais e veja a chance de cada filhote, as rotas para chegar em qualquer dragão, as habilidades especiais e muito mais.">
+<meta name="twitter:image" content="https://victorrocha-3103.github.io/calculadora-dragon-city/og.jpg">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -55,7 +78,8 @@
           <input id="busca-inicio" placeholder="Qual dragão você quer? Ex.: Pirata, Cristalino…" autocomplete="off" aria-label="Buscar dragão">
           <div class="sug" id="sug-inicio" hidden></div>
         </div>
-        <div class="hero-bts"><button class="bt-calc" data-ir="cruzar">Cruzar dois pais</button><button class="bt-sec" data-ir="rotas">Ver rotas por dragão</button></div>
+        <div class="hero-bts"><button class="bt-calc" data-ir="cruzar">Cruzar dois pais</button><button class="bt-sec" data-ir="rotas">Ver rotas por dragão</button><button class="bt-sec bt-instalar" id="bt-instalar" hidden>📲 Instalar app</button></div>
+        <div class="dica-ios" id="dica-ios" hidden>No iPhone: toque em <b>Compartilhar</b> <span aria-hidden="true">⬆️</span> e depois em <b>Adicionar à Tela de Início</b>.</div>
       </div>
       <div class="hero-arte" id="hero-arte" aria-hidden="true"></div>
     </div>

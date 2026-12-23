@@ -1,0 +1,23 @@
+{
+  "name": "Dragon Breeding · Calculadora de cruzamentos Dragon City",
+  "short_name": "Dragon Breeding",
+  "description": "Calculadora de cruzamentos de Dragon City em português.",
+  "lang": "pt-BR",
+  "start_url": "./#inicio",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070d18",
+  "theme_color": "#0a1424",
+  "categories": ["games", "utilities"],
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icone-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Cruzar", "url": "./#cruzar", "icons": [{"src": "icone-192.png", "sizes": "192x192"}]},
+    {"name": "Rotas", "url": "./#rotas", "icons": [{"src": "icone-192.png", "sizes": "192x192"}]},
+    {"name": "Habilidades", "url": "./#habilidades", "icons": [{"src": "icone-192.png", "sizes": "192x192"}]}
+  ]
+}

@@ -547,3 +547,7 @@ body.modal-aberto{overflow:hidden}
   #filtros-hab::-webkit-scrollbar,#filtros-hab-rar::-webkit-scrollbar{display:none}
   #filtros-hab .chip,#filtros-hab-rar .chip{flex:0 0 auto;white-space:nowrap}
 }
+/* Botão de instalar o app */
+.bt-instalar{border-color:var(--teal2);color:var(--teal)}
+.dica-ios{margin-top:10px;padding:10px 14px;border-radius:12px;background:#3fe0c514;border:1px solid var(--teal2);font-size:14px;max-width:460px}
+.dica-ios[hidden]{display:none}
